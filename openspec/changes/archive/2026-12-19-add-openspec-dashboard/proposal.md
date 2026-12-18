@@ -21,9 +21,9 @@ The plugin is called **Conspectus**. English pronunciation: /kənˈspɛktəs/, "
   - the artifact states of each change (proposal, specs, design, tasks);
   - the project's specs, with their requirement count;
   - the details of the expanded change: next task, progress per task group, markdown files.
-- A click on a markdown file opens it in Tern's native file block, beside the panel. Tern already renders and edits markdown, so the plugin reimplements neither.
+- The first markdown file opens in Tern's native file block beside the panel. Later file selections replace that document pane; a row's context menu can open a document in a separate pane. Tern already renders and edits markdown, so the plugin reimplements neither.
 - The panel refreshes by itself when files under `openspec/` change.
-- New palette command "OpenSpec: Dashboard" with the shortcut `ctrl+alt+o`.
+- New palette command "Conspectus: OpenSpec Dashboard" with the shortcut `ctrl+alt+o`.
 - The panel follows Tern's light or dark theme, without a theme switch.
 - All panel text is in English.
 - A mockup in `mockup/` shows the expected result and guides the work.
@@ -41,7 +41,7 @@ None.
 ## Impact
 
 - New code: `plugin.toml`, `host.luau`, `window.luau` and `lib/view.luau`, plus the bodies of the stub modules in `lib/`. `window.luau` also registers a route for `tern-conspectus:` urls.
-- Already in the repository, written before implementation: stubs in `lib/`, unit tests and fixtures in `tests/`, `scripts/test.sh`, `types/tern.d.luau`, `AGENTS.md`.
+- Already in the repository, written before implementation: stubs in `lib/`, unit tests and fixtures in `tests/`, `scripts/test.sh`, `types/tern.d.luau`, `AGENTS.md`. The implementation includes a targeted repair to invalid declarations in `types/tern.d.luau` without changing its verified Tern APIs.
 - Runtime dependency: the `openspec` CLI. The plugin looks for it on the Tern daemon's PATH, then in the login shell, then in the optional `conspectus.json`.
 - The repository will be public and open source. Everything in it is in English.
 - Development dependencies: the `luau` CLI for tests and `luau-lsp` for type checking against `types/tern.d.luau`.
