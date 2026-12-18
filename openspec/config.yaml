@@ -1,0 +1,23 @@
+schema: spec-driven
+
+context: |
+  Write all artifacts in English.
+  Conspectus is a Tern plugin written in Luau. types/tern.d.luau is the reference for Tern's plugin API.
+  Implementing agents may be small models: they must read AGENTS.md and follow tasks literally.
+
+rules:
+  design:
+    - Give exact API signatures, data types and texts. Do not offer alternatives.
+    - Name the tests that define each module's behavior.
+  tasks:
+    - Each task names the only files it may change.
+    - Each task ends with a "Done when:" check that a command or a person can verify.
+    - Mark tasks that need a person in front of Tern with **[HUMAN]**.
+    - Write tests before the code they check.
+
+operations:
+  apply:
+    guidance:
+      - Follow AGENTS.md.
+      - Tick a task only after its "Done when" check passes.
+      - On a **[HUMAN]** task, stop and wait for the person's answer.

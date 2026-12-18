@@ -1,0 +1,16 @@
+{
+  "specs": [
+    {
+      "id": "auth",
+      "requirementCount": 2
+    },
+    {
+      "id": "billing",
+      "requirementCount": 1
+    }
+  ],
+  "root": {
+    "path": "/tmp/fx",
+    "source": "nearest"
+  }
+}
