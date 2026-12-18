@@ -86,12 +86,17 @@ The plugin reads changes, specs and artifact states from the `openspec` CLI. Sta
 
 Accepted limit: editing `proposal.md` or `design.md` does not change the signature. Artifact states depend on which files exist, and file names are part of the signature.
 
-### D2. Files open beside the panel through a plugin route
+### D2. Files open beside or replace the document pane through a plugin route
 
 `BlockCx.open` cannot choose a placement. The window cx can. So:
 
-1. A click on a file calls `cx:open(format.file_url(abs_path))` in the block. The url looks like `tern-conspectus:open?path=%2Fhome%2F...`.
-2. `window.luau` registers `tern.route.link`. When `format.parse_file_url(link.url)` returns a path, the handler calls `cx.docs:open(path, { how = "beside" })` and returns `{ handled = true }`. For any other url it returns `nil`.
+1. A default click (or Enter) on a file calls `cx:open(format.file_url(abs_path))` in the block. The url looks like `tern-conspectus:open?path=%2Fhome%2F...`.
+2. Choosing "Open in separate pane" from a row's right-click menu calls `cx:open(format.file_url_beside(abs_path))`. The url looks like `tern-conspectus:open_beside?path=%2Fhome%2F...`.
+3. `window.luau` registers `tern.route.link` and tracks the pane id of the last file block opened from the panel (`doc_pane`). When `format.parse_open_url(link.url)` returns `(path, separate)`:
+   - If a file pane in `cx.session:panes()` already shows `path`, focus it (`cx.layout:focus`), update `doc_pane`, and return `{ handled = true }`.
+   - If `separate` is `true`, open with `cx.docs:open(path, { how = "beside" })` and store the returned pane id in `doc_pane`.
+   - Otherwise, if `doc_pane` still refers to an existing `"file"` pane, focus it and replace it with `cx.docs:open(path, { how = "replace" })`; if not, open with `cx.docs:open(path, { how = "beside" })`. Store the returned pane id in `doc_pane`.
+   - For any other url return `nil`.
 
 The route only affects clicks from the panel. The plugin never writes files.
 
@@ -145,10 +150,12 @@ type ChangeRow = {
 	artifacts: { cli.Artifact }, -- from openspec status; {} until loaded
 	files: { string },          -- files.change_files (relative paths)
 	tasks: tasks.TasksInfo,     -- tasks.parse of tasks.md, or an empty TasksInfo
+	tasks_text: string,         -- bounded snapshot used to detect changes since the last reload
 }
 
 type State = {
 	root: string?,              -- nil: no OpenSpec root found
+	home: string?,              -- home folder used to shorten paths in the header
 	start: string,              -- folder the search started from (for the empty state)
 	tab: Tab,
 	expanded: string?,          -- name of the expanded change
@@ -196,7 +203,7 @@ Read `tasks.md` with `tern.fs.read(path, 262144)` and skip files larger than 256
 ```luau
 tern.command({
 	id = "dashboard",
-	title = "OpenSpec: Dashboard",
+	title = "Conspectus: OpenSpec Dashboard",
 	keys = { "ctrl+alt+o" },
 	run = function(cx)
 		for _, p in cx.session:panes() do
@@ -217,19 +224,21 @@ tern.command({
 
 ### D8. View and interactions
 
-`lib/view.luau` exports `build(state, ui, now): { main: Node, dock: Node }`. `host.luau` calls it as `view.build(state, tern.ui, os.time())`. The layout follows `mockup/main.png`; `mockup/mockup.md` maps each area to a node and a tone.
+`lib/view.luau` exports `build(state, ui, now): { main: Node, dock: Node }`. `host.luau` calls it as `view.build(state, tern.ui, os.time())` and sets `font = "sans"` on `tern.block.define` so prose uses Tern's UI face while `ui.code` nodes stay monospace. The `dock` wraps its footer `ui.text` in `ui.col`. The layout follows `mockup/main.png`; `mockup/mockup.md` maps each area to a node and a tone.
 
 Action names. All of them avoid Tern's reserved names.
 
 | Action string on the node | Effect in `event` |
 |---|---|
 | `tab=changes`, `tab=specs` | set `state.tab`, `state.cursor = 1` |
-| `pick=<change name>` | expand that change, or collapse it when it is already expanded |
-| `open_file=<absolute path>` | `state.open_path = path`, then `cx:open(format.file_url(path))` |
+| `pick=<change name>` | expand that change, or collapse it when it is already expanded, and move `state.cursor` to that card |
+| `open_file=<absolute path>` | `state.open_path = path`, then `cx:open(format.file_url(path))` (replaces the tracked document pane if open) |
+| `open_file_beside=<absolute path>` | `state.open_path = path`, then `cx:open(format.file_url_beside(path))` (always opens in a separate pane) |
+| `Open in separate pane` (table row right-click menu) | same as `open_file_beside` using `ev.item` |
 | `refresh` | `reload(state, cx)` |
 | `retry` | rerun the root search (D3) and D9, then `reload` |
 
-Keyboard. The "row list" is the list of clickable rows on the current tab, top to bottom: in the Changes tab, each change card, plus each file button of the expanded change right after its card; in the Specs tab, each spec row. `state.cursor` points into it. The row under the cursor gets `tone = "accent"`.
+Keyboard. The "row list" is the list of clickable rows on the current tab, top to bottom: in the Changes tab, each change card, plus each file row of the expanded change right after its card; in the Specs tab, each spec row. `state.cursor` points into it. The row under the cursor gets `tone = "info"` and a leading `▸ ` indicator; the expanded change card keeps `tone = "info"`. Clicking a card or selecting a file/spec row syncs `state.cursor` to that row.
 
 | Key name | Effect |
 |---|---|
@@ -293,6 +302,7 @@ Everything in the repository is in English: code, comments, tests, panel text, d
 ## Risks / Trade-offs
 
 - **The installed Tern differs from `types/tern.d.luau`.** Task 1.2 regenerates the file from the installed Tern and compares it. Differences in the APIs listed above stop the work until the human decides.
+- **The checked-in definitions file does not load.** The file generated by the installed Tern CLI matched it byte for byte, but `luau-lsp` reports a duplicate `PaneEvent` declaration and a recursive-type error. Task 1.3 repairs these declarations without changing any API in the Verified API tables; its analyzer check confirms the definitions load before the host and window checks.
 - **The route takes longer than 50 ms.** Tern then shows an error toast and opens the file the default way. Task 2.5 checks it by hand.
 - **`tab` does not reach the block.** A window binding may take it. Task 2.5 checks it by hand.
 - **`os.time` is missing in Tern's Luau sandbox.** `format.age` and the live indicator need it. Task 1.2 checks it.

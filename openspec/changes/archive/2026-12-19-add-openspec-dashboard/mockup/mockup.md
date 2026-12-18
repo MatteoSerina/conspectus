@@ -39,9 +39,9 @@ Each item names the requirement of `specs/openspec-dashboard/spec.md` that descr
    1. the "Next" box with the first unticked task;
    2. one row per `## N. Title` group of `tasks.md`, with a bar and a count;
    3. the markdown files of the change. The file open in the native block carries the tag "open".
-   Builders: `ui.text`, `ui.row` with `ui.progress`, one `ui.button` per file with `actions = { click = "open_file=<absolute path>" }`. Requirements: Change details, Opening files in the native block.
-6. **Specs tab.** One row per spec with id and requirement count. A badge marks specs touched by open changes, for example "2 open changes" on `auth`. Builders: `ui.row` with `ui.button` (`open_file=`), `ui.badge`, `ui.text`. Requirement: Spec list.
-7. **Footer.** Key hints: `j k` move, `⏎` open, `tab` tab, `r` refresh. Builder: `ui.text` with `key` spans, in the view's `dock`. Requirement: Keyboard navigation.
+   Builders: `ui.text`, `ui.row` with `ui.progress`, `ui.table` with selectable rows (`select` opens/replaces the document pane) and right-click menu `"Open in separate pane"`. Requirements: Change details, Opening files in the native block.
+6. **Specs tab.** One row per spec with id and requirement count. A badge marks specs touched by open changes, for example "2 open changes" on `auth`. Builders: `ui.table` with selectable rows, right-click menu `"Open in separate pane"`, and badge cells for touched specs. Requirement: Spec list.
+7. **Footer.** Key hints: `j k` move, `⏎` open, `tab` tab, `r` refresh. Builder: `ui.col` wrapping `ui.text` with `key` spans, in the view's `dock`. Requirement: Keyboard navigation.
 
 ## Tones
 
@@ -49,7 +49,7 @@ The block uses no fixed colors. It uses only the `tern.ui` tones below, and the 
 
 | Element in the mockup | Tone |
 |---|---|
-| Bar of a change in progress, row under the keyboard cursor, tag "open" | `accent` |
+| Bar of a change/group/summary in progress, row under the keyboard cursor, expanded change card, `Next` box, tag "open" | `info` |
 | Bar of a complete change, artifact badge `done`, badge "ready to archive", "live" dot, "ready to archive" tile | `success` |
 | Artifact badge `ready` | `neutral` |
 | Artifact badge `blocked`, secondary text, stale data | `muted` |
@@ -60,7 +60,7 @@ Artifact badges also differ by icon: a check for `done`, an empty circle for `re
 ## Interactions to reproduce
 
 1. A click on a collapsed card expands it and collapses the one expanded before. A click on the expanded card collapses it.
-2. A click on a file opens it beside the panel through the `tern-conspectus:` route (D2). The panel stays open and tags the file "open".
+2. A click on a file opens it beside the panel through the `tern-conspectus:` route (D2), replacing the document pane previously opened from the panel by default. Right-clicking a file or spec row offers "Open in separate pane" to open it in an additional pane. The panel stays open and tags the file "open".
 3. When an agent ticks a task in `tasks.md`, the change bar, the "Next" box, the group bar and the summary update within 5 seconds.
 4. After a refresh with new data, the "live" indicator shows "updated now" for about 2 seconds.
 

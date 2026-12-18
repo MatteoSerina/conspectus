@@ -8,16 +8,16 @@ The Conspectus panel in Tern shows the changes and specs of the current project,
 
 ### Requirement: Opening the panel
 
-The plugin SHALL offer the palette command "OpenSpec: Dashboard" with the default shortcut `ctrl+alt+o`. The command SHALL open the block `conspectus.dashboard` beside the focused pane. When a Conspectus panel is already open in the session, the command SHALL focus that panel instead of opening another one.
+The plugin SHALL offer the palette command "Conspectus: OpenSpec Dashboard" with the default shortcut `ctrl+alt+o`. The command SHALL open the block `conspectus.dashboard` beside the focused pane. When a Conspectus panel is already open in the session, the command SHALL focus that panel instead of opening another one.
 
 #### Scenario: First open
 
-- **WHEN** the user runs "OpenSpec: Dashboard" and no Conspectus panel is open
+- **WHEN** the user runs "Conspectus: OpenSpec Dashboard" and no Conspectus panel is open
 - **THEN** Tern opens the block `conspectus.dashboard` beside the focused pane
 
 #### Scenario: Panel already open
 
-- **WHEN** the user runs "OpenSpec: Dashboard" and a Conspectus panel is already open
+- **WHEN** the user runs "Conspectus: OpenSpec Dashboard" and a Conspectus panel is already open
 - **THEN** Tern focuses the existing panel and opens no second panel
 
 ### Requirement: Finding the project root
@@ -120,12 +120,22 @@ The "Specs" tab SHALL show one row per spec in `openspec/specs/`, with the spec 
 
 ### Requirement: Opening files in the native block
 
-The panel SHALL open every markdown file with Tern's native file block, beside the panel. The plugin SHALL NOT write files under `openspec/`.
+The panel SHALL open markdown files in Tern's native file block, beside the panel when none opened from the panel is active. Opening another file SHALL replace the previously opened document pane by default, while a right-click action "Open in separate pane" SHALL open it in an additional pane. The plugin SHALL NOT write files under `openspec/`.
 
 #### Scenario: Opening an artifact
 
-- **WHEN** the user clicks `design.md` under a change, or selects it and presses Enter
+- **WHEN** the user clicks `design.md` under a change, or selects it and presses Enter, and no document opened from the panel is open
 - **THEN** Tern opens `openspec/changes/<change>/design.md` in the native file block, beside the panel
+
+#### Scenario: Replacing the previously opened document
+
+- **WHEN** a document opened from the panel is already open and the user clicks a different file (or selects it and presses Enter)
+- **THEN** Tern replaces that document pane with the newly selected file instead of opening an additional pane
+
+#### Scenario: Opening in a separate pane from the context menu
+
+- **WHEN** the user right-clicks a file row or spec row and chooses "Open in separate pane"
+- **THEN** Tern opens that file in a new native file block beside the panel, leaving the existing document pane open
 
 #### Scenario: Opening a spec
 
@@ -190,7 +200,7 @@ All panel text SHALL be in English: labels, tabs, empty states, error messages a
 
 ### Requirement: Consistent look with the Tern theme
 
-The panel SHALL use only `tern.ui` nodes and their tones (`accent`, `success`, `warning`, `muted`, `neutral`, `error`), or no tone. The panel SHALL NOT use fixed colors. So the panel follows the light or dark theme active in Tern and offers no theme switch.
+The panel SHALL use only `tern.ui` nodes and their tones (`info`, `accent`, `success`, `warning`, `muted`, `neutral`, `error`), or no tone. The panel SHALL NOT use fixed colors. So the panel follows the light or dark theme active in Tern and offers no theme switch.
 
 #### Scenario: Light theme
 
