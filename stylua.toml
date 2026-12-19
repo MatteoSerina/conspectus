@@ -1,0 +1,15 @@
+# StyLua configuration for Luau
+# https://github.com/JohnnyMorganz/StyLua
+
+indent_type = "Spaces"
+indent_width = 4
+column_width = 120
+
+# Line endings
+line_endings = "Unix"
+
+# Strings - v0.20.0 variants: AutoPreferDouble, AutoPreferSingle, ForceDouble, ForceSingle
+quote_style = "AutoPreferDouble"
+
+# Function calls - use no_call_parentheses instead of call_parentheses
+no_call_parentheses = false

@@ -1,5 +1,7 @@
 # Conspectus
 
+[![CI](https://github.com/matteoserina/conspectus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/matteoserina/conspectus/actions/workflows/ci.yml)
+
 Conspectus is a plugin for the [Tern](https://tern.io) terminal that shows your [OpenSpec](https://openspec.dev) changes and specs in a native Tern panel.
 
 ## Features
