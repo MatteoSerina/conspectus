@@ -8,9 +8,6 @@ column_width = 120
 # Line endings
 line_endings = "Unix"
 
-# Function calls
-call_parentheses = true
-
 # Tables
 trailing_table_separator = "Always"
 
