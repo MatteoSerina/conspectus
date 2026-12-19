@@ -1,0 +1,35 @@
+# Conspectus
+
+Conspectus is a plugin for the [Tern](https://tern.io) terminal that shows your [OpenSpec](https://openspec.dev) changes and specs in a native Tern panel.
+
+## Features
+
+- **OpenSpec Dashboard**: View all open changes, their progress, and artifacts
+- **Spec Browser**: Browse project specifications and see which changes affect them
+- **Native Integration**: Opens markdown files in Tern's native file blocks
+- **Live Updates**: Automatically refreshes when changes are made
+- **Keyboard Navigation**: Full keyboard support for efficient workflow
+
+## Installation
+
+Conspectus is installed as a Tern plugin. See the [Tern plugin documentation](https://tern.io/docs/plugins) for installation instructions.
+
+## Independence Notice
+
+**Conspectus is an independent project, not affiliated with Fission AI (OpenSpec) or Stencil Labs (Tern).**
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
+
+## License
+
+MIT License - see [LICENSE](LICENSE) for details.
+
+## Code of Conduct
+
+See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for vulnerability reporting.

@@ -1,0 +1,75 @@
+name: Bug Report
+description: Report a bug in Conspectus
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the form below.
+
+  - type: input
+    id: tern-version
+    attributes:
+      label: Tern Version
+      description: What version of Tern are you using? (Run `tern --version`)
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: openspec-version
+    attributes:
+      label: OpenSpec Version
+      description: What version of OpenSpec are you using? (Run `openspec --version`)
+      placeholder: "2.4.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      description: What operating system are you running?
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: Please provide clear steps to reproduce the bug
+      placeholder: |
+        1. Open Tern
+        2. Run "Conspectus: OpenSpec Dashboard"
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What actually happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Error Messages
+      description: Paste any relevant logs, error messages, or screenshots
+      render: text
