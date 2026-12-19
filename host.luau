@@ -304,6 +304,12 @@ local function reload(state: State, cx: BlockCx)
 				fail(command, 0, tostring(changes))
 				return
 			end
+			-- Guard: if we previously had changes but the CLI now returns none,
+			-- treat it as a transient error and keep the old data.
+			if #changes == 0 and #state.rows > 0 and state.last_ok ~= nil then
+				fail(command, 0, "OpenSpec returned no changes but project has open changes")
+				return
+			end
 
 			run_command(cli.specs_argv(executable), function(specs_stdout, specs_command)
 				local specs_data = decode_response(specs_stdout, specs_command)
@@ -313,6 +319,11 @@ local function reload(state: State, cx: BlockCx)
 				local specs_decoded, specs = pcall(cli.decode_specs, specs_data)
 				if not specs_decoded then
 					fail(specs_command, 0, tostring(specs))
+					return
+				end
+				-- Guard: same for specs.
+				if #specs == 0 and #state.specs > 0 and state.last_ok ~= nil then
+					fail(specs_command, 0, "OpenSpec returned no specs but project has specs")
 					return
 				end
 
