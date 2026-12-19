@@ -4,7 +4,7 @@
 
 If you discover a security vulnerability in Conspectus, **please do not open a public issue**. Instead, use GitHub's private vulnerability reporting:
 
-1. Go to the [Security tab](https://github.com/matteoserina/conspectus/security) of this repository
+1. Go to the **Security** tab of this repository
 2. Click "Report a vulnerability"
 3. Fill in the details of the vulnerability
 

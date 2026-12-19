@@ -38,7 +38,7 @@ openspec validate --all --strict
 
 ## Commit and Pull Request Style
 
-- Use [Conventional Commits](https://www.conventionalcommits.org/) format: `type(scope): description`
+- Use Conventional Commits format: `type(scope): description` (e.g., `feat(dashboard): add panel`, `fix(cli): handle missing root`)
 - Reference the OpenSpec change in the commit message or PR description (e.g., "Implements add-community-health-files")
 - Keep commits focused on a single logical change
 
