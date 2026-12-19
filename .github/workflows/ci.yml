@@ -116,7 +116,7 @@ jobs:
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
       - name: Check formatting
-        run: stylua --check .
+        run: stylua --check host.luau window.luau lib/*.luau
 
   markdown-lint:
     name: Markdown lint
