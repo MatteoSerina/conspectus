@@ -6,16 +6,32 @@ Provides continuous integration quality gates that run on every push and pull re
 
 ## ADDED Requirements
 
-### Requirement: CI workflow runs on every push and pull request
-The repository SHALL contain a GitHub Actions workflow at `.github/workflows/ci.yml` that triggers on push and pull_request events targeting the main branch.
+### Requirement: CI workflow runs on push and on pull requests ready for review
+The repository SHALL contain a GitHub Actions workflow at `.github/workflows/ci.yml` that triggers on push to main and on pull_request to main only when the PR is ready for review (not draft), using types: opened, synchronize, reopened, ready_for_review.
 
 #### Scenario: Workflow triggers on push to main
 - **WHEN** a commit is pushed to main
 - **THEN** the CI workflow runs all quality checks
 
-#### Scenario: Workflow triggers on pull request to main
-- **WHEN** a pull request is opened or updated targeting main
+#### Scenario: Workflow triggers on pull request opened targeting main
+- **WHEN** a pull request is opened targeting main
 - **THEN** the CI workflow runs all quality checks
+
+#### Scenario: Workflow triggers on pull request synchronized targeting main
+- **WHEN** a pull request is synchronized (new commits pushed) targeting main
+- **THEN** the CI workflow runs all quality checks
+
+#### Scenario: Workflow triggers on pull request reopened targeting main
+- **WHEN** a pull request is reopened targeting main
+- **THEN** the CI workflow runs all quality checks
+
+#### Scenario: Workflow triggers on pull request marked ready for review
+- **WHEN** a pull request is marked ready_for_review targeting main
+- **THEN** the CI workflow runs all quality checks
+
+#### Scenario: Workflow does not trigger on draft pull request
+- **WHEN** a draft pull request is opened or updated targeting main
+- **THEN** the CI workflow does not run
 
 ### Requirement: CI runs Luau type-checking
 The CI workflow SHALL run `luau-lsp analyze --definitions=@tern=types/tern.d.luau host.luau window.luau lib/*.luau` and fail on any type error.

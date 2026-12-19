@@ -23,7 +23,7 @@ See proposal.md - Why.
 
 ## Decisions
 
-1. **CI workflow file**: `.github/workflows/ci.yml` using GitHub Actions on `ubuntu-latest`. Single workflow with multiple jobs running in parallel for speed.
+1. **CI workflow file**: `.github/workflows/ci.yml` using GitHub Actions on `ubuntu-latest`. Single workflow with multiple jobs running in parallel for speed. Triggers on push to main and on pull_request to main only when the PR is **ready for review** (not draft), using `types: [opened, synchronize, reopened, ready_for_review]`.
 
 2. **Tool installation**: Use `actions/setup-lua` or direct binary downloads for `luau`, `luau-lsp`, `stylua`. Install `openspec` CLI via `npm` (published package). Cache `~/.cache/luau` and `~/.cache/stylua` for speed.
 
