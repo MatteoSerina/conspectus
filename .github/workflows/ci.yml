@@ -8,7 +8,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
 
 env:
-  LUAU_VERSION: "0.638"
+  LUAU_VERSION: "0.750"
+  LUAU_LSP_VERSION: "1.71.0"
   STYLUA_VERSION: "v0.20.0"
   NODE_VERSION: "20"
   MARKDOWNLINT_VERSION: "0.25.0"
@@ -27,12 +28,12 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.local/bin/luau-lsp
-          key: luau-lsp-${{ runner.os }}-${{ env.LUAU_VERSION }}
+          key: luau-lsp-${{ runner.os }}-${{ env.LUAU_LSP_VERSION }}
 
       - name: Install luau-lsp
         if: steps.cache-luau-lsp.outputs.cache-hit != 'true'
         run: |
-          curl -LsSf https://github.com/luau-lang/luau/releases/download/${{ env.LUAU_VERSION }}/luau-lsp-ubuntu.zip -o luau-lsp.zip
+          curl -LsSf https://github.com/JohnnyMorganz/luau-lsp/releases/download/${{ env.LUAU_LSP_VERSION }}/luau-lsp-linux-x86_64.zip -o luau-lsp.zip
           unzip -o luau-lsp.zip -d $HOME/.local/bin
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
