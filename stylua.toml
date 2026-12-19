@@ -8,11 +8,8 @@ column_width = 120
 # Line endings
 line_endings = "Unix"
 
-# Strings
-quote_style = "Auto"
+# Strings - v0.20.0 variants: AutoPreferDouble, AutoPreferSingle, ForceDouble, ForceSingle
+quote_style = "AutoPreferDouble"
 
 # Function calls - use no_call_parentheses instead of call_parentheses
 no_call_parentheses = false
-
-# Luau-specific
-lua_version = "Luau"
