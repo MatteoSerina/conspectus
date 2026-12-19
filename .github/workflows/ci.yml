@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+env:
+  LUAU_VERSION: "0.638"
+  STYLUA_VERSION: "v0.20.0"
+  NODE_VERSION: "20"
+  MARKDOWNLINT_VERSION: "0.25.0"
+
+jobs:
+  type-check:
+    name: Type-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Cache luau-lsp
+        id: cache-luau-lsp
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/bin/luau-lsp
+          key: luau-lsp-${{ runner.os }}-${{ env.LUAU_VERSION }}
+
+      - name: Install luau-lsp
+        if: steps.cache-luau-lsp.outputs.cache-hit != 'true'
+        run: |
+          curl -LsSf https://github.com/luau-lang/luau/releases/download/${{ env.LUAU_VERSION }}/luau-lsp-ubuntu.zip -o luau-lsp.zip
+          unzip -o luau-lsp.zip -d $HOME/.local/bin
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Verify tern definitions exist
+        run: test -f types/tern.d.luau || (echo "Missing types/tern.d.luau" && exit 1)
+
+      - name: Run type-check
+        run: |
+          luau-lsp analyze --definitions=@tern=types/tern.d.luau host.luau window.luau lib/*.luau
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Cache luau
+        id: cache-luau
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/bin/luau
+          key: luau-${{ runner.os }}-${{ env.LUAU_VERSION }}
+
+      - name: Install luau
+        if: steps.cache-luau.outputs.cache-hit != 'true'
+        run: |
+          curl -LsSf https://github.com/luau-lang/luau/releases/download/${{ env.LUAU_VERSION }}/luau-ubuntu.zip -o luau.zip
+          unzip -o luau.zip -d $HOME/.local/bin
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Run tests
+        run: scripts/test.sh
+
+  openspec-validate:
+    name: OpenSpec validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install openspec
+        run: npm install -g openspec
+        # TODO: Pin version when openspec publishes proper releases on npm
+
+      - name: Run OpenSpec validation
+        run: openspec validate --all --strict
+
+  format-check:
+    name: Format check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Cache stylua
+        id: cache-stylua
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/bin/stylua
+          key: stylua-${{ runner.os }}-${{ env.STYLUA_VERSION }}
+
+      - name: Install stylua
+        if: steps.cache-stylua.outputs.cache-hit != 'true'
+        run: |
+          curl -LsSf https://github.com/JohnnyMorganz/StyLua/releases/download/${{ env.STYLUA_VERSION }}/stylua-linux.zip -o stylua.zip
+          unzip -o stylua.zip -d $HOME/.local/bin
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Check formatting
+        run: stylua --check .
+
+  markdown-lint:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install markdownlint-cli2
+        run: npm install -g markdownlint-cli2@${{ env.MARKDOWNLINT_VERSION }}
+
+      - name: Lint markdown
+        run: markdownlint-cli2 --ignore 'openspec/**' --ignore '*.png' --ignore '*.jpg' --ignore '*.jpeg' --ignore '*.gif' --ignore '*.svg' "**/*.md"

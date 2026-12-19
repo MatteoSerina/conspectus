@@ -1,0 +1,25 @@
+# StyLua configuration for Luau
+# https://github.com/JohnnyMorganz/StyLua
+
+indent_type = "Spaces"
+indent_width = 4
+column_width = 120
+
+# Line endings
+line_endings = "Unix"
+
+# Function calls
+call_parentheses = true
+
+# Tables
+trailing_table_separator = "Always"
+
+# Strings
+quote_style = "Auto"
+
+# Comments
+preserve_blank_lines = true
+space_after_comment_dash = true
+
+# Luau-specific
+lua_version = "Luau"
