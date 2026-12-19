@@ -109,8 +109,8 @@ local function change_card(
 
 	local is_cursor = cursor == state.cursor
 	local title: Spans = if is_cursor
-		then { ui.span("▸ ", "info"), ui.span(row.change.name, "strong") }
-		else { ui.span(row.change.name, "strong") }
+		then { ui.span("▸ ", "info"), ui.span(row.change.name, "strong") } :: { Span | string }
+		else { ui.span(row.change.name, "strong") } :: { Span | string }
 	local meta: Spans = ui.span(format.age(row.change.last_modified, now), "muted")
 	local props: CardProps = {
 		meta = meta,
