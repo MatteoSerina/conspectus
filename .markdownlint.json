@@ -4,6 +4,7 @@
   "MD022": false,
   "MD031": false,
   "MD032": false,
+  "MD052": false,
   "MD060": false,
   "MD010": false,
   "MD038": false,
@@ -19,5 +20,7 @@
   "MD009": false,
   "MD018": false,
   "MD012": false,
+  "MD025": false,
+  "MD026": false,
   "MD049": false
 }
