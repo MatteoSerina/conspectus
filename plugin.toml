@@ -5,7 +5,9 @@ version = "0.1.0"
 description = "An overview of your OpenSpec changes and specs, inside Tern."
 host = "host.luau"
 window = "window.luau"
+styles = ["conspectus.css"]
 
 [[blocks]]
 id = "dashboard"
 title = "Conspectus"
+icon = "grid"

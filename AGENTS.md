@@ -32,14 +32,15 @@ Stop and ask the human instead of guessing when:
 | Run one test file | `luau tests/<name>_test.luau` (from the repository root) |
 | Type-check | `luau-lsp analyze --definitions=@tern=types/tern.d.luau host.luau window.luau lib/*.luau` |
 | Validate OpenSpec changes | `openspec validate --all --strict` |
+| Create the example project for manual checks | `python3 scripts/make_example.py /tmp/shop-api` |
 
 ## Rules
 
 - Everything is in English: code, comments, tests, panel text, documentation and OpenSpec artifacts.
 - Start every Luau file with `--!strict`.
 - Modules in `lib/` never use the `tern` global, except `lib/view.luau`, which receives `tern.ui` as a parameter. They get file access through the `Fs` type of `lib/files.luau`.
-- Never edit files under `tests/`, `types/` or `openspec/specs/` unless a task says so.
+- Never edit files under `tests/`, `types/` or `openspec/specs/`, nor `conspectus.css` or `lib/state.luau`, unless a task says so.
 - Never write files under a user's `openspec/` folder from the plugin.
 - Run external programs only with `tern.process.run` and an argument list. Never build a shell command from project data.
-- Use only the tones listed in `design.md`. Never use fixed colors.
+- Use only the tones listed in `design.md` and the classes of `conspectus.css`. Never use fixed colors or sizes in Luau.
 - Never use the action names `toggle`, `copy`, `open` or `zoom`: Tern handles them itself.

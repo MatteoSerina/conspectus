@@ -387,9 +387,8 @@ export type Awaitable<T> = {
 	kind: string,
 	--- VM-local operation id.
 	id: number,
-	--- Runs on the VM thread as hook `await`; the callback receives a fresh window context.
-	--- `cx` is untyped here to avoid a recursive generic cycle with WindowCx's Awaitable-returning methods.
-	next: (self: Awaitable<T>, fn: (result: T?, err: string?, cx: any?) -> ()) -> (),
+	--- Runs on the VM thread as hook `await`; window callbacks receive a fresh `cx`.
+	next: (self: Awaitable<T>, fn: (result: T?, err: string?, cx: WindowCx?) -> ()) -> (),
 }
 
 --- Options of `tern.process.run`.
@@ -1956,7 +1955,7 @@ export type BudgetEvent = {
 }
 
 --- Window only: `pane_created` / `pane_closed` payload; both fire for every pane kind.
-export type PaneLifecycleEvent = {
+export type PaneLifeEvent = {
 	--- Pane id.
 	pane: number,
 }
