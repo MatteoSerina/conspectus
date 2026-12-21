@@ -11,9 +11,11 @@ local watch = require("./lib/watch")
 local link = require("./lib/link")
 local view = require("./lib/view")
 local bin = require("./lib/bin")
+local concurrency = require("./lib/concurrency")
 local root = require("./lib/root")
 local format = require("./lib/format")
 local tasks = require("./lib/tasks")
+local layout = require("./lib/layout")
 
 type State = state_types.State
 
@@ -207,8 +209,14 @@ local function reload(state: State, cx: BlockCx)
 		cx:render()
 	end
 
-	local function run_command(argv: { string }, on_success: (string, string) -> ())
+	local function run_command(argv: { string }, on_success: (string, string) -> (), on_fail: (() -> ())?)
 		local command = table.concat(argv, " ")
+		local function failed(status: number, message: string)
+			fail(command, status, message)
+			if on_fail then
+				on_fail()
+			end
+		end
 		local ok, spawn_error = pcall(function()
 			tern.process.run(argv, { cwd = root_path, timeout_ms = 10000 }, function(result)
 				if result.timed_out or result.status ~= 0 then
@@ -216,14 +224,14 @@ local function reload(state: State, cx: BlockCx)
 					if message == "" then
 						message = "OpenSpec command failed."
 					end
-					fail(command, result.status, message)
+					failed(result.status, message)
 					return
 				end
 				on_success(result.stdout, command)
 			end)
 		end)
 		if not ok then
-			fail(command, -1, tostring(spawn_error))
+			failed(-1, tostring(spawn_error))
 		end
 	end
 
@@ -301,36 +309,55 @@ local function reload(state: State, cx: BlockCx)
 					table.insert(names, row.change.name)
 				end
 
-				local function run_status(position: number)
-					local row_index = changed[position]
-					if row_index == nil then
+				local function run_status()
+					-- A4: every status call runs at once; the panel is ready when all are done.
+					local function ready()
 						state.rows = rows
 						state.specs = specs
 						state.last_ok = os.time()
 						state.error = nil
 						state.flash_until = os.time() + 2
 						cx:render()
+					end
+					local pending = #changed
+					if pending == 0 then
+						ready()
 						return
 					end
-
-					local row = rows[row_index]
-					local status_argv = cli.status_argv(executable, row.change.name)
-					run_command(status_argv, function(status_stdout, status_command)
-						local status_data = decode_response(status_stdout, status_command)
-						if status_data == nil then
-							return
+					local failed_call = false
+					local function one(ok: boolean)
+						if not ok then
+							failed_call = true
 						end
-						local status_decoded, artifacts = pcall(cli.decode_status, status_data)
-						if not status_decoded then
-							fail(status_command, 0, tostring(artifacts))
-							return
+						pending -= 1
+						if pending == 0 and not failed_call then
+							ready()
 						end
-						row.artifacts = artifacts
-						run_status(position + 1)
-					end)
+					end
+					for _, row_index in changed do
+						local row = rows[row_index]
+						local status_argv = cli.status_argv(executable, row.change.name)
+						run_command(status_argv, function(status_stdout, status_command)
+							local status_data = decode_response(status_stdout, status_command)
+							if status_data == nil then
+								one(false)
+								return
+							end
+							local status_decoded, artifacts = pcall(cli.decode_status, status_data)
+							if not status_decoded then
+								fail(status_command, 0, tostring(artifacts))
+								one(false)
+								return
+							end
+							row.artifacts = artifacts
+							one(true)
+						end, function()
+							one(false)
+						end)
+					end
 				end
 
-				run_status(1)
+				run_status()
 			end)
 		end)
 	end
@@ -381,34 +408,35 @@ local function run_json(state: State, argv: { string }, done: (data: any, err: s
 	end
 end
 
--- Loads the current requirements of `ids` into state.spec_cache, one CLI call at a time,
--- skipping ids already cached. Also reads the raw spec text for line numbers. done(err) with the first error, or done(nil).
+-- Loads the current requirements of `ids` into state.spec_cache, up to 3 CLI calls at a time (A4),
+-- skipping ids already cached. Also reads the raw spec text for line numbers. done(err) with the
+-- first error, or done(nil), exactly once.
 local function load_specs(state: State, ids: { string }, done: (err: string?) -> ())
-	local i = 0
-	local function step()
-		i += 1
-		local id = ids[i]
-		if id == nil then
-			done(nil)
-			return
+	local uncached: { string } = {}
+	for _, id in ids do
+		if not state.spec_cache[id] then
+			table.insert(uncached, id)
 		end
-		if state.spec_cache[id] then
-			step()
-			return
-		end
+	end
+	local generation = state.generation
+	concurrency.pool(uncached, 3, function(id: string, wdone: (err: string?) -> ())
 		run_json(state, mapcli.show_spec_argv(state.bin :: string, id), function(data, err)
+			-- A stale result is dropped, but the pool must still finish: report success without writing.
+			if state.stopped or generation ~= state.generation then
+				wdone(nil)
+				return
+			end
 			if err then
-				done(err)
+				wdone(err)
 				return
 			end
 			state.spec_cache[id] = mapcli.decode_spec(data)
 			-- Also read the raw spec text for line numbers
 			local spec_path = (state.root :: string) .. "/openspec/specs/" .. id .. "/spec.md"
 			state.spec_text_cache[id] = fs.read(spec_path) or ""
-			step()
+			wdone(nil)
 		end)
-	end
-	step()
+	end, done)
 end
 
 -- Reads a file under the root; "" when it is missing or larger than 256 KB.
@@ -416,10 +444,9 @@ local function read_rel(state: State, rel: string): string
 	return fs.read((state.root :: string) .. "/" .. rel) or ""
 end
 
--- Builds state.analysis[name] for one change, then calls done().
+-- Builds state.analysis[name] for one change, then calls done(). A4: `show` and `validate` run together.
 local function analyze(state: State, cx: BlockCx, name: string, done: () -> ())
 	local generation = state.generation
-	local root = state.root :: string
 	local function finish(a: state_types.Analysis)
 		if state.stopped or generation ~= state.generation then
 			return
@@ -431,103 +458,120 @@ local function analyze(state: State, cx: BlockCx, name: string, done: () -> ())
 	local function fail(err: string)
 		finish({ error = err, has_specs = false, sections = {}, signals = {} })
 	end
-	run_json(state, mapcli.show_change_argv(state.bin :: string, name), function(data, err)
-		if err then return fail(err) end
-		local deltas = mapcli.decode_deltas(data)
-		run_json(state, mapcli.validate_argv(state.bin :: string, name), function(vdata, verr)
-			if verr then return fail(verr) end
-			local issues = mapcli.decode_issues(vdata)
-			local known: { [string]: boolean } = {}
-			for _, s in state.specs do
-				known[s.id] = true
+	local deltas: any = {}
+	local issues: any = {}
+	local first_err: string? = nil
+	local pending = 2
+	local function got(data: any, err: string?, which: string)
+		if state.stopped or generation ~= state.generation then
+			return
+		end
+		if err then
+			first_err = first_err or err
+		elseif which == "deltas" then
+			deltas = mapcli.decode_deltas(data)
+		else
+			issues = mapcli.decode_issues(data)
+		end
+		pending -= 1
+		if pending > 0 then
+			return
+		end
+		if first_err then
+			return fail(first_err)
+		end
+		local known: { [string]: boolean } = {}
+		for _, s in state.specs do
+			known[s.id] = true
+		end
+		local wanted: { string } = {}
+		for _, d in deltas do
+			if known[d.capability] and table.find(wanted, d.capability) == nil then
+				table.insert(wanted, d.capability)
 			end
-			local wanted: { string } = {}
-			for _, d in deltas do
-				if known[d.capability] and table.find(wanted, d.capability) == nil then
-					table.insert(wanted, d.capability)
-				end
+		end
+		load_specs(state, wanted, function(lerr)
+			if lerr then return fail(lerr) end
+			local current: { [string]: { mapcli.Requirement } } = {}
+			for _, id in wanted do
+				current[id] = state.spec_cache[id]
 			end
-			load_specs(state, wanted, function(lerr)
-				if lerr then return fail(lerr) end
-				local current: { [string]: { mapcli.Requirement } } = {}
-				for _, id in wanted do
-					current[id] = state.spec_cache[id]
+			local texts: { [string]: string } = {}
+			local delta_texts: { [string]: string } = {}
+			local others: { string } = {}
+			local has_specs = false
+			for _, row in state.rows do
+				local cname = row.change.name
+				if cname ~= name then
+					table.insert(others, cname)
 				end
-				local texts: { [string]: string } = {}
-				local delta_texts: { [string]: string } = {}
-				local others: { string } = {}
-				local has_specs = false
-				for _, row in state.rows do
-					local cname = row.change.name
-					if cname ~= name then
-						table.insert(others, cname)
-					end
-					for _, rel in row.files do
-						local path = "openspec/changes/" .. cname .. "/" .. rel
-						texts[path] = read_rel(state, path)
-						if cname == name and string.sub(rel, 1, 6) == "specs/" then
-							has_specs = true
-							local cap = string.match(rel, "^specs/([^/]+)/spec%.md$")
-							if cap then
-								delta_texts[cap] = texts[path]
-							end
+				for _, rel in row.files do
+					local path = "openspec/changes/" .. cname .. "/" .. rel
+					texts[path] = read_rel(state, path)
+					if cname == name and string.sub(rel, 1, 6) == "specs/" then
+						has_specs = true
+						local cap = string.match(rel, "^specs/([^/]+)/spec%.md$")
+						if cap then
+							delta_texts[cap] = texts[path]
 						end
 					end
 				end
-				table.sort(others)
-				local sigs = signals.compute({
-					change = name, has_specs = has_specs, deltas = deltas, current = current, known = known,
-					issues = issues, texts = texts, others = others,
-				})
-				local per_cap: { [string]: number } = {}
-				for _, s in sigs do
-					if s.capability then
-						per_cap[s.capability] = (per_cap[s.capability] or 0) + 1
+			end
+			table.sort(others)
+			local sigs = signals.compute({
+				change = name, has_specs = has_specs, deltas = deltas, current = current, known = known,
+				issues = issues, texts = texts, others = others,
+			})
+			local per_cap: { [string]: number } = {}
+			for _, s in sigs do
+				if s.capability then
+					per_cap[s.capability] = (per_cap[s.capability] or 0) + 1
+				end
+			end
+			local sections = mapmodel.order(mapmodel.sections(deltas, current, delta_texts), per_cap)
+			if state.folded[name] == nil then
+				local folded: { [string]: boolean } = {}
+				if mapmodel.starts_folded(#sections) then
+					for _, s in sections do
+						folded[s.capability] = true
 					end
 				end
-				local sections = mapmodel.order(mapmodel.sections(deltas, current, delta_texts), per_cap)
-				if state.folded[name] == nil then
-					local folded: { [string]: boolean } = {}
-					if mapmodel.starts_folded(#sections) then
-						for _, s in sections do
-							folded[s.capability] = true
-						end
-					end
-					state.folded[name] = folded
-				end
-				finish({ error = nil, has_specs = has_specs, sections = sections, signals = sigs })
-			end)
+				state.folded[name] = folded
+			end
+			finish({ error = nil, has_specs = has_specs, sections = sections, signals = sigs })
 		end)
+	end
+	run_json(state, mapcli.show_change_argv(state.bin :: string, name), function(data, err)
+		got(data, err, "deltas")
+	end)
+	run_json(state, mapcli.validate_argv(state.bin :: string, name), function(data, err)
+		got(data, err, "issues")
 	end)
 end
 
--- Analyzes every open change, one after the other: the selected change first, then the rail order.
+-- Analyzes every open change at once (A4), so the rail entries fill up together.
 local function analyze_all(state: State, cx: BlockCx)
 	if state.busy then
 		return
 	end
 	state.busy = true
 	local generation = state.generation
-	local order: { string } = {}
-	local selected = state.rows[state.nav.rail - 1]
-	if selected then
-		table.insert(order, selected.change.name)
+	local remaining = #state.rows
+	if remaining == 0 then
+		state.busy = false
+		return
 	end
 	for _, row in state.rows do
-		if table.find(order, row.change.name) == nil then
-			table.insert(order, row.change.name)
-		end
+		analyze(state, cx, row.change.name, function()
+			if state.stopped or generation ~= state.generation then
+				return
+			end
+			remaining -= 1
+			if remaining == 0 then
+				state.busy = false
+			end
+		end)
 	end
-	local i = 0
-	local function step()
-		i += 1
-		if state.stopped or generation ~= state.generation or order[i] == nil then
-			state.busy = false
-			return
-		end
-		analyze(state, cx, order[i], step)
-	end
-	step()
 end
 
 -- Loads the capability shown in the today view.
@@ -591,9 +635,18 @@ local function activate(state: State, cx: BlockCx)
 	end
 end
 
-local function counts(state: State): nav.Counts
+local function counts(state: State, cx: BlockCx): nav.Counts
 	local m = view.model(state)
-	return { rail = #state.rows + 1, items = #m.items, signals = #m.signals }
+	-- A1: the tile region is the head of the item list; the row width comes from the real ids,
+	-- because the tiles are content-sized (A2).
+	local tiles = if m.mode == "today" then #m.tiles else 0
+	return {
+		rail = #state.rows + 1,
+		items = #m.items,
+		signals = #m.signals,
+		tiles = tiles,
+		columns = layout.flex_columns(m.tiles, cx.cols),
+	}
 end
 
 local function run_effect(state: State, cx: BlockCx, effect: string?)
@@ -612,11 +665,11 @@ local function run_effect(state: State, cx: BlockCx, effect: string?)
 end
 
 local function on_key(state: State, key: any, cx: BlockCx): boolean?
-	local r = nav.key(state.nav, { name = key.name, text = key.text }, counts(state))
+	local r = nav.key(state.nav, { name = key.name, text = key.text }, counts(state, cx))
 	state.nav = r.nav
 	run_effect(state, cx, r.effect)
 	if r.effect == "filter" or r.effect == "rail" then
-		state.nav = nav.clamp(state.nav, counts(state))
+		state.nav = nav.clamp(state.nav, counts(state, cx))
 	end
 	return r.changed or r.effect == "activate"
 end
@@ -656,7 +709,7 @@ local function on_event(state: State, ev: any, cx: BlockCx)
 		state.nav.rail = tonumber(value) or 1
 		state.nav.item = 1
 		state.nav.area = "rail"
-		state.nav = nav.clamp(state.nav, counts(state))
+		state.nav = nav.clamp(state.nav, counts(state, cx))
 		run_effect(state, cx, "rail")
 	elseif ev.act == "item" then
 		state.nav.area = "map"

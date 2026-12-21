@@ -589,6 +589,7 @@ local function change_view(state: State, ui: UI, m: Model, cols: number)
 
 		-- Index strip
 		if a and #a.sections > 0 then
+			-- Total capabilities: all spec ids plus new capabilities of the change.
 			local all_caps: { string } = {}
 			for _, s in state.specs do
 				table.insert(all_caps, s.id)
@@ -598,54 +599,50 @@ local function change_view(state: State, ui: UI, m: Model, cols: number)
 					table.insert(all_caps, sec.capability)
 				end
 			end
-			-- Sort and deduplicate
 			table.sort(all_caps)
+			local total_count = 0
+			local total_seen: { [string]: boolean } = {}
+			for _, cap in all_caps do
+				if not total_seen[cap] then
+					total_seen[cap] = true
+					total_count += 1
+				end
+			end
+
+			-- Only show capabilities touched by this change (from sections), not all specs
+			local section_caps: { string } = {}
+			for _, sec in a.sections do
+				table.insert(section_caps, sec.capability)
+			end
+			table.sort(section_caps)
 			local unique_caps: { string } = {}
 			local seen: { [string]: boolean } = {}
-			for _, cap in all_caps do
+			for _, cap in section_caps do
 				if not seen[cap] then
 					seen[cap] = true
 					table.insert(unique_caps, cap)
 				end
 			end
 
-			local signal_counts: { [string]: number } = {}
-			for _, sig in a.signals do
-				if sig.capability then
-					signal_counts[sig.capability] = (signal_counts[sig.capability] or 0) + 1
-				end
-			end
-
 			local strip_children: { any } = {}
 			for _, cap in unique_caps do
-				local sc = signal_counts[cap] or 0
-				local is_hit = sc > 0 or state.analysis[row.change.name] and table.find(
-					(function()
-						local res = {}
-						for _, sec in state.analysis[row.change.name].sections do
-							table.insert(res, sec.capability)
-						end
-						return res
-					end)(), cap) ~= nil
 				local chip_children: { any } = { ui.el("span", { class = "cs-chip-name", text = cap, title = cap }) }
-				if is_hit then
-					-- Add counts for this capability
-					for _, sec in a.sections do
-						if sec.capability == cap then
-							for _, p in counts_ops(ui, sec.counts) do
-								table.insert(chip_children, p)
-							end
-							break
+				-- Add counts for this capability
+				for _, sec in a.sections do
+					if sec.capability == cap then
+						for _, p in counts_ops(ui, sec.counts) do
+							table.insert(chip_children, p)
 						end
+						break
 					end
 				end
 				table.insert(strip_children, ui.el("div", {
-					class = "cs-chip" .. (if is_hit then " cs-hit" else ""), title = cap,
+					class = "cs-chip cs-hit", title = cap,
 				}, chip_children))
 			end
 
 			table.insert(scroll_children, ui.el("div", { class = "cs-scroll" }, {
-				ui.el("span", { class = "cs-muted", text = "Index · " .. #unique_caps .. " capabilities · " .. #a.sections .. " touched" }),
+				ui.el("span", { class = "cs-muted", text = "Index · " .. total_count .. " capabilities · " .. #unique_caps .. " touched" }),
 				ui.el("div", { class = "cs-strip-" .. layout.strip_columns(cols) }, strip_children),
 			}))
 		end

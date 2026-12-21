@@ -816,6 +816,24 @@ end
 
 All texts are in English and appear in D24. Plural forms use `plural(n, one, many)`. The panel shows file content and names as they are.
 
+## Amendments (2026-12-21, human review)
+
+These amendments came out of the first human verification. Where they contradict the decisions above, they win.
+
+**A1. Matrix navigation in the capability index (changes D18).** The tiles of the today view are a grid, and all four arrows move inside it. `nav.Counts` gains `tiles: number` (the number of tile items at the head of the item list; 0 in the change view) and `columns: number` (`layout.flex_columns(m.tiles, cx.cols)`; A7). While the cursor is on a tile: left and `h` move one tile to the left, and go back to the rail when the cursor is already in the first column; right and `l` move one tile to the right and stay at the end of a row; up and down (or `k`, `j`) move one row (`±columns`), and down steps into the cards when the row below has no tile in that column. Outside the tile region the items keep the flat behavior, and left goes back to the rail. With A2 the real rows come from flex-wrap, so `columns` is an estimate of the row width: see A7.
+
+**A7. Row-width estimate for the matrix (changes D21 and A1).** The tile row has no fixed column count (A2), so the keyboard estimate comes from the real tile ids: `layout.flex_columns(ids, cols)` divides the pane width by the average id length plus padding. D21's `layout.tile_columns` and its `cs-tiles-<n>` classes are gone: nothing uses them.
+
+**A2. Dynamic tile width (changes D21 and D24).** The capability index no longer uses the `cs-tiles-<n>` grid classes. It uses one new class `cs-tiles`, a wrapping flex row; each tile is as wide as its title needs, and tiles may have different widths. `layout.tile_columns` stays for `nav.Counts.columns` (A1) but the view no longer uses it for layout. The tile name keeps `white-space: nowrap` but drops the ellipsis, so the full id shows.
+
+**A3. Rail pills show counts (changes D24; matches the delta spec).** The rail entry of a change shows at most one pill per level with a count: `<n> block archive` and `<n> to check`, in this order, only when the count is above 0. Not one pill per signal.
+
+**A4. Concurrent CLI calls (changes D26).** The CLI calls of the analysis run concurrently: for one change, `show` and `validate` run together; `load_specs` starts up to 3 `show` calls at a time; `analyze_all` runs every change's analysis at once, so the rail entries fill up together. The `openspec status` calls of `reload` also run concurrently. The generation guard stays: a result from an older reload is dropped.
+
+**A5. Tile requirement counts come from the specs list (changes D24).** The tile count comes from `state.specs` (`requirementCount` of `openspec list`), not from `state.spec_cache`. The counts are correct as soon as the rail loads, without any click.
+
+**A6. The panel fills its pane (changes D24).** `.cs-root` uses `height: 100%` instead of `min-height: 100%`, so the scroll area takes the leftover space and the key footer sits at the bottom of the pane at all times.
+
 ## Risks / Trade-offs
 
 - **Window bindings take a letter key.** Then that key never reaches the block. Task 2.4 checks every key by hand.

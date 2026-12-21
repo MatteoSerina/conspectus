@@ -4,11 +4,18 @@
 
 local layout = {}
 
--- Columns of the capability index in the today view: floor((cols - 72) / 18), between 2 and 8.
-function layout.tile_columns(cols: number): number
-	local n = math.floor((cols - 72) / 18)
-	if n < 2 then return 2 end
-	if n > 8 then return 8 end
+-- Estimated tile columns of the content-sized tile row (A2), for the keyboard matrix of A1:
+-- the average id length stands for the tile width. shortcut: ignores the widest tile and the
+-- marks row, so the estimate is wrong when the widths differ a lot; upgrade when the arrows
+-- visibly land on the wrong tile.
+function layout.flex_columns(ids: { string }, cols: number): number
+	local chars = 0
+	for _, id in ids do
+		chars += #id
+	end
+	local avg = if #ids > 0 then chars / #ids else 8
+	local n = math.floor((cols - 4) / (avg + 8))
+	if n < 1 then return 1 end
 	return n
 end
 

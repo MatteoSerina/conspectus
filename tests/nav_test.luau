@@ -108,6 +108,49 @@ check.test("escape clears the filter, then goes back to today", function()
 	check.eq(press(r.nav, "escape").changed, false)
 end)
 
+check.test("matrix in the capability index", function()
+	-- A1: 7 tiles in a 3-column grid, then 5 card items, one per row.
+	local G = { rail = 4, items = 12, signals = 3, tiles = 7, columns = 3 }
+	local n = nav.new()
+	n.area = "map"
+
+	-- Sideways: right stops at the end of the row, left stops at the rail.
+	n.item = 2
+	local r = press(n, "right", nil, G)
+	check.eq(r.nav.item, 3)
+	check.eq(press(r.nav, "right", nil, G).nav.item, 3)
+	check.eq(press(r.nav, "left", nil, G).nav.item, 2)
+	r = press(r.nav, "left", nil, G)
+	check.eq(r.nav.item, 2)
+	r = press(r.nav, "left", nil, G)
+	check.eq(r.nav.item, 1)
+	check.eq(press(r.nav, "left", nil, G).nav.area, "rail")
+
+	-- Rows: down goes one row, then steps into the cards when the row has no tile there.
+	n.item = 1
+	r = press(n, "down", nil, G)
+	check.eq(r.nav.item, 4)
+	r = press(r.nav, "down", nil, G)
+	check.eq(r.nav.item, 7)
+	r = press(r.nav, "down", nil, G)
+	check.eq(r.nav.item, 8)
+	r = press(r.nav, "up", nil, G)
+	check.eq(r.nav.item, 7)
+	r = press(r.nav, "up", nil, G)
+	check.eq(r.nav.item, 4)
+	r = press(r.nav, "up", nil, G)
+	check.eq(r.nav.item, 1)
+	check.eq(press(r.nav, "up", nil, G).nav.item, 1)
+
+	-- Outside the tile region the cards are one per row: left goes back to the rail.
+	n.item = 8
+	check.eq(press(n, "right", nil, G).changed, false)
+	check.eq(press(n, "left", nil, G).nav.area, "rail")
+
+	-- Right from the rail still enters the map.
+	check.eq(press(nav.new(), "right", nil, G).nav.area, "map")
+end)
+
 check.test("clamp", function()
 	local n = nav.new()
 	n.rail = 9

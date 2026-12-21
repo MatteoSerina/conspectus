@@ -10,7 +10,7 @@ export type Nav = {
 	typing: boolean, -- the filter takes the typed text
 	filter: string,
 }
-export type Counts = { rail: number, items: number, signals: number }
+export type Counts = { rail: number, items: number, signals: number, tiles: number?, columns: number? }
 export type Key = { name: string, text: string? }
 -- effect: nil | "rail" | "activate" | "filter" | "proposal" | "design" | "tasks" | "refresh"
 export type Result = { nav: Nav, effect: string?, changed: boolean }
@@ -39,7 +39,7 @@ function nav.clamp(n: Nav, counts: Counts): Nav
 	return new_nav
 end
 
--- Applies one key press. Never changes `n`; returns a new Nav. See design D18 for the full table.
+-- Applies one key press. Never changes `n`; returns a new Nav. See design D18 and A1 for the full table.
 function nav.key(n: Nav, key: Key, counts: Counts): Result
 	local new_nav: Nav = { area = n.area, rail = n.rail, item = n.item, typing = n.typing, filter = n.filter }
 
@@ -69,6 +69,14 @@ function nav.key(n: Nav, key: Key, counts: Counts): Result
 	local name = key.name
 	local effect: string? = nil
 	local changed = false
+	local tiles = counts.tiles or 0
+	local columns = counts.columns or 1
+
+	-- A1: inside the tile region (items 1..tiles) the arrows move in a matrix with `columns`
+	-- columns; outside it the items are one per row.
+	local function in_tiles(): boolean
+		return new_nav.area == "map" and new_nav.item <= tiles and columns > 1
+	end
 
 	if name == "up" or name == "k" then
 		if new_nav.area == "rail" then
@@ -77,11 +85,14 @@ function nav.key(n: Nav, key: Key, counts: Counts): Result
 				effect = "rail"
 				changed = true
 			end
-		elseif new_nav.area == "map" then
-			if new_nav.item > 1 then
-				new_nav.item -= 1
+		elseif in_tiles() then
+			if new_nav.item - columns >= 1 then
+				new_nav.item -= columns
 				changed = true
 			end
+		elseif new_nav.area == "map" and new_nav.item > 1 then
+			new_nav.item -= 1
+			changed = true
 		end
 	elseif name == "down" or name == "j" then
 		if new_nav.area == "rail" then
@@ -90,21 +101,38 @@ function nav.key(n: Nav, key: Key, counts: Counts): Result
 				effect = "rail"
 				changed = true
 			end
-		elseif new_nav.area == "map" then
-			if new_nav.item < counts.items then
-				new_nav.item += 1
+		elseif in_tiles() then
+			local below = new_nav.item + columns
+			if below <= tiles then
+				new_nav.item = below
+				changed = true
+			elseif counts.items > tiles then
+				new_nav.item = tiles + 1
 				changed = true
 			end
+		elseif new_nav.area == "map" and new_nav.item < counts.items then
+			new_nav.item += 1
+			changed = true
 		end
 	elseif name == "left" or name == "h" then
 		if new_nav.area == "map" then
-			new_nav.area = "rail"
+			if in_tiles() and (new_nav.item - 1) % columns > 0 then
+				new_nav.item -= 1
+			else
+				new_nav.area = "rail"
+			end
 			changed = true
 		end
 	elseif name == "right" or name == "l" then
 		if new_nav.area == "rail" and counts.items > 0 then
 			new_nav.area = "map"
 			changed = true
+		elseif in_tiles() then
+			local col = (new_nav.item - 1) % columns
+			if new_nav.item < tiles and col < columns - 1 then
+				new_nav.item += 1
+				changed = true
+			end
 		end
 	elseif name == "enter" then
 		if new_nav.area == "rail" and counts.items > 0 then

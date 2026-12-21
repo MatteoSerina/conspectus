@@ -64,7 +64,7 @@ The panel SHALL open every markdown file with Tern's native file block, beside t
 #### Scenario: File already open
 
 - **WHEN** a file block already shows the clicked file
-- **THEN** Tern reuses that block instead of opening another one
+- **THEN** Tern reuses that block instead of opening another one and moves it to the clicked line
 
 #### Scenario: Opening in a separate pane from the context menu
 
@@ -121,12 +121,17 @@ The panel SHALL reload within 5 seconds when any markdown file of an open change
 
 ### Requirement: Consistent look with the Tern theme
 
-The panel SHALL use `tern.ui` nodes and `el` nodes styled by `conspectus.css`. The stylesheet SHALL scope every rule to the Conspectus block and SHALL use only Tern theme variables, never fixed colors. So the panel follows the light or dark theme active in Tern and offers no theme switch.
+The panel SHALL use `tern.ui` nodes and `el` nodes styled by `conspectus.css`. The stylesheet SHALL scope every rule to the Conspectus block and SHALL use only Tern theme variables, never fixed colors. So the panel follows the light or dark theme active in Tern and offers no theme switch. The panel SHALL fill its pane in both directions: the key footer SHALL sit at the bottom of the pane at all times.
 
 #### Scenario: Light theme
 
 - **WHEN** Tern uses a light theme
 - **THEN** the panel shows light colors and every text stays readable, as in `mockup/today.png` and `mockup/change.png`
+
+#### Scenario: Few tiles
+
+- **WHEN** the today view shows fewer tiles than fit the pane
+- **THEN** the panel still fills the pane and the key footer sits at its bottom
 
 #### Scenario: Theme change
 
@@ -157,12 +162,17 @@ The panel SHALL use `tern.ui` nodes and `el` nodes styled by `conspectus.css`. T
 
 ### Requirement: Capability index
 
-When "Product today" is selected, the panel SHALL show one tile per current spec, sorted by id. Each tile SHALL show the capability id, its requirement count and, for each kind of change that open changes make to it, a mark with the count: `+` added, `~` modified, `−` removed, `↷` renamed.
+When "Product today" is selected, the panel SHALL show one tile per current spec, sorted by id. Each tile SHALL show the capability id, its requirement count and, for each kind of change that open changes make to it, a mark with the count: `+` added, `~` modified, `−` removed, `↷` renamed. A tile SHALL be as wide as its id needs, so tiles MAY have different widths.
 
 #### Scenario: Index of a project
 
 - **WHEN** the project has 40 specs and `fix-login-timeout` adds one requirement to `audit-log`
 - **THEN** the today view shows 40 tiles and the tile `audit-log` shows the mark `+1`
+
+#### Scenario: Long capability id
+
+- **WHEN** a capability id is longer than the ids around it
+- **THEN** its tile is wide enough to show the id in full, while the narrower tiles stay narrower
 
 #### Scenario: Project without specs
 
@@ -271,6 +281,25 @@ The `/` key SHALL start a filter. The typed text SHALL keep only the tiles whose
 
 - **WHEN** the filter matches no capability
 - **THEN** the index shows `No capability matches "<filter>".`
+
+### Requirement: Keyboard in the capability index
+
+In the capability index, all four arrow keys SHALL move the cursor as in a matrix. Up and down or `k` and `j` SHALL move the cursor one row. Left and right or `h` and `l` SHALL move the cursor one tile sideways; left SHALL go back to the rail when the cursor is already in the first column, and right SHALL stay at the end of a row.
+
+#### Scenario: Moving sideways in the index
+
+- **WHEN** the index has about 3 tiles per row and the cursor is on the second tile of the first row
+- **THEN** the left arrow selects the first tile of the row and the right arrow selects the third tile
+
+#### Scenario: Moving one row in the index
+
+- **WHEN** the index has about 3 tiles per row and the cursor is on the first tile of the first row
+- **THEN** the down arrow selects the first tile of the second row and the up arrow stays
+
+#### Scenario: Leaving the index to the rail
+
+- **WHEN** the cursor is on the first tile of a row in the index
+- **THEN** the left arrow switches back to the rail
 
 ### Requirement: Remembered selection
 

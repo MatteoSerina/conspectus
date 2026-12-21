@@ -35,7 +35,9 @@ tern.route.link(function(l, cx)
 	for _, pane in cx.session:panes() do
 		if pane.kind == "file" and pane.path == path then
 			cx.layout:focus(pane.pane)
-			doc_pane = pane.pane
+			-- Reopen the same document at the new line; "replace" reuses the focused pane
+			-- and moves it to the line (opening "beside" again would stack panes).
+			doc_pane = cx.docs:open(path, { how = "replace", line = line })
 			return { handled = true }
 		end
 	end

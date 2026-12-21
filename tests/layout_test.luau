@@ -3,10 +3,14 @@
 local check = require("./support/check")
 local layout = require("../lib/layout")
 
-check.test("tile columns", function()
-	check.eq(layout.tile_columns(160), 4)
-	check.eq(layout.tile_columns(80), 2)
-	check.eq(layout.tile_columns(400), 8)
+check.test("flex columns from the real ids", function()
+	-- Short ids fill a wide row with many tiles; one wide id thins the row out.
+	check.eq(layout.flex_columns({ "auth", "checkout", "audit-log" }, 160), 10)
+	check.eq(layout.flex_columns({ "very-long-capability-name-here", "auth" }, 160), 6)
+	check.eq(layout.flex_columns({}, 160), 9)
+	-- A narrow pane still fits one tile per row.
+	check.eq(layout.flex_columns({ "auth", "checkout" }, 12), 1)
+	check.eq(layout.flex_columns({ "a", "b" }, 400), 44)
 end)
 
 check.test("strip columns", function()

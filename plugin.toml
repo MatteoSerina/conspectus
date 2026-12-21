@@ -10,3 +10,4 @@ styles = ["conspectus.css"]
 [[blocks]]
 id = "dashboard"
 title = "Conspectus"
+icon = "grid"
