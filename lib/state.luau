@@ -13,6 +13,7 @@ export type ChangeRow = {
 	artifacts: { cli.Artifact },
 	files: { string },
 	tasks: tasks.TasksInfo,
+	tasks_text: string,
 }
 
 export type Analysis = {
@@ -38,11 +39,13 @@ export type State = {
 	fingerprint: string,
 	capability: string?,
 	spec_cache: { [string]: { mapcli.Requirement } },
+	spec_text_cache: { [string]: string },
 	analysis: { [string]: Analysis },
 	folded: { [string]: { [string]: boolean } },
 	busy: boolean,
 	generation: number,
 	restore: string?,
+	cursor: number?,
 }
 
 return {}

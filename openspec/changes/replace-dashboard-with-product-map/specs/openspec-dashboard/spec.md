@@ -66,6 +66,16 @@ The panel SHALL open every markdown file with Tern's native file block, beside t
 - **WHEN** a file block already shows the clicked file
 - **THEN** Tern reuses that block instead of opening another one
 
+#### Scenario: Opening in a separate pane from the context menu
+
+- **WHEN** the user right-clicks a file row or spec row and chooses "Open in separate pane"
+- **THEN** Tern opens that file in a new native file block beside the panel, leaving the existing document pane open
+
+#### Scenario: Replacing the previously opened document
+
+- **WHEN** a document opened from the panel is already open and the user clicks a different file (or selects it and presses Enter)
+- **THEN** Tern replaces that document pane with the newly selected file instead of opening an additional pane
+
 ### Requirement: Keyboard navigation
 
 The panel SHALL respond to these keys: up and down or `k` and `j` move the cursor; left and right or `h` and `l` switch between the rail and the map; Enter opens the item under the cursor; `n` moves to the next review signal; `p`, `d` and `t` open the proposal, design and tasks; `/` starts the filter; Escape clears the filter or goes back to "Product today"; `r` refreshes. The footer SHALL remind these keys.
