@@ -18,6 +18,6 @@ Read `AGENTS.md` first. Do the tasks in order. Each task names the only files yo
 
 ## 3. Verification
 
-- [ ] 3.1 **[HUMAN]** Reload the plugin in Tern. Open the panel in a project with `openspec/`, with a light and then a dark theme, and compare the top of the rail with `mockup/identity.png`. Open the command palette, type "OpenSpec" and look at the glyph next to the command. Open Tern in a folder without `openspec/`, such as `/tmp`, and open the panel. Done when: the human confirms that the mark reads as a C with a blue top right cell in both themes, that the palette shows a glyph, and that the empty state shows the mark; or lists what differs.
+- [x] 3.1 **[HUMAN]** Reload the plugin in Tern. Open the panel in a project with `openspec/`, with a light and then a dark theme, and compare the top of the rail with `mockup/identity.png`. Open the command palette, type "OpenSpec" and look at the glyph next to the command. Open Tern in a folder without `openspec/`, such as `/tmp`, and open the panel. Done when: the human confirms that the mark reads as a C with a blue top right cell in both themes, that the palette shows a glyph, and that the empty state shows the mark; or lists what differs.
 - [x] 3.2 Run `scripts/test.sh` and the analyzer. Files: none. Done when: all tests pass and the analyzer reports no errors.
 - [x] 3.3 Run `openspec validate add-product-identity --strict`. Files: none. Done when: it prints that the change is valid.
