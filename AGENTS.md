@@ -24,6 +24,17 @@ Stop and ask the human instead of guessing when:
 - the design and a spec disagree;
 - you want to add a file, a dependency or a feature that no task asks for.
 
+## Before declaring completion
+
+Before marking a change as complete, you **must** run the local CI checks that the CI system will perform, to avoid uploading code that fails these checks. The relevant checks are:
+
+- **Run all unit tests**: `scripts/test.sh` — ensure all tests pass
+- **Run one test file**: `luau tests/<name>_test.luau` (from the repository root) — verify the specific test file
+- **Type-check**: `luau-lsp analyze --definitions=@tern=types/tern.d.luau host.luau window.luau lib/*.luau` — confirm no type errors
+- **Validate OpenSpec changes**: `openspec validate --all --strict` — ensure OpenSpec proposals are valid
+
+It is even better to consider the aspects checked by these controls during development, so that the code produced follows the guidelines analyzed by the CI checks from the start.
+
 ## Commands
 
 | What | Command |

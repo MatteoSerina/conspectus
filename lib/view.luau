@@ -196,11 +196,28 @@ local function card_node(ui: UI, card: mapmodel.Card, index: number, selected: b
     }, children)
 end
 
+-- The Conspectus mark: the Tile C icon drawn as a 3 x 3 grid of cells, row by row, colored by the theme.
+local LOGO = { "ink", "ink", "acc", "ink", "gap", "gap", "ink", "ink", "ink" }
+
+local function brand(ui: UI): any
+	local cells: { any } = {}
+	for _, kind in LOGO do
+		table.insert(cells, ui.el("div", { class = "cs-logo-cell cs-logo-" .. kind }))
+	end
+	return ui.el("div", { class = "cs-brand" }, {
+		ui.el("div", { class = "cs-logo", title = "Conspectus" }, cells),
+		ui.el("span", { class = "cs-brand-name", text = "Conspectus" }),
+	})
+end
+
 local function rail(state: State, ui: UI): any
     local root = state.root or ""
     local nav = state.nav
     local area_active = nav.area == "rail"
     local children: { any } = {}
+
+    -- Brand mark at the top of the rail
+    table.insert(children, brand(ui))
 
     -- Entry 1: "Product today"
     local total_reqs = 0
@@ -391,6 +408,7 @@ local function no_root(state: State, ui: UI): any
     local start = state.start or ""
     return ui.col({
         ui.el("div", { class = "cs-empty" }, {
+            brand(ui),
             ui.el("span", { class = "cs-strong", text = "No openspec/ folder" }),
             ui.el("span", {
                 class = "cs-muted",

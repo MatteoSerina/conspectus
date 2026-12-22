@@ -38,7 +38,13 @@
 [data-surface='plugin.conspectus.dashboard'] .cs-op-ren { color: var(--accent-ink); background: rgb(from var(--accent) r g b / 14%); border-color: rgb(from var(--accent) r g b / 40%); }
 [data-surface='plugin.conspectus.dashboard'] .cs-today { display: flex; flex-direction: row; gap: 12px; align-items: flex-start; }
 [data-surface='plugin.conspectus.dashboard'] .cs-index { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-[data-surface='plugin.conspectus.dashboard'] .cs-tiles { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+[data-surface='plugin.conspectus.dashboard'] .cs-tiles-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+[data-surface='plugin.conspectus.dashboard'] .cs-tiles-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+[data-surface='plugin.conspectus.dashboard'] .cs-tiles-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+[data-surface='plugin.conspectus.dashboard'] .cs-tiles-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+[data-surface='plugin.conspectus.dashboard'] .cs-tiles-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+[data-surface='plugin.conspectus.dashboard'] .cs-tiles-7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+[data-surface='plugin.conspectus.dashboard'] .cs-tiles-8 { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
 [data-surface='plugin.conspectus.dashboard'] .cs-tile { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; border: 1px solid var(--l2); border-radius: 8px; background: var(--card); min-width: 0; }
 [data-surface='plugin.conspectus.dashboard'] .cs-tile.cs-sel { border-color: var(--accent); background: rgb(from var(--accent) r g b / 8%); }
 [data-surface='plugin.conspectus.dashboard'] .cs-tile-name { font-family: var(--mono); font-weight: 600; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -91,3 +97,10 @@
 [data-surface='plugin.conspectus.dashboard'] .cs-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px; border: 1px dashed var(--l2); border-radius: 10px; text-align: center; }
 [data-surface='plugin.conspectus.dashboard'] .cs-error { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgb(from var(--bad) r g b / 45%); background: rgb(from var(--bad) r g b / 6%); }
 [data-surface='plugin.conspectus.dashboard'] .cs-dim { opacity: 0.55; }
+[data-surface='plugin.conspectus.dashboard'] .cs-brand { display: flex; flex-direction: row; align-items: center; gap: 9px; padding: 2px 8px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--l1); }
+[data-surface='plugin.conspectus.dashboard'] .cs-logo { display: grid; grid-template-columns: repeat(3, 6px); gap: 2px; flex: 0 0 auto; }
+[data-surface='plugin.conspectus.dashboard'] .cs-logo-cell { width: 6px; height: 6px; border-radius: 1.5px; }
+[data-surface='plugin.conspectus.dashboard'] .cs-logo-ink { background: var(--t1); }
+[data-surface='plugin.conspectus.dashboard'] .cs-logo-acc { background: var(--accent); }
+[data-surface='plugin.conspectus.dashboard'] .cs-logo-gap { background: transparent; }
+[data-surface='plugin.conspectus.dashboard'] .cs-brand-name { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; color: var(--t1); }
