@@ -11,7 +11,11 @@ for t in tests/*_test.luau; do
 done
 
 echo "=== Running format check (stylua) ==="
-stylua --check host.luau window.luau lib/*.luau 2>&1
+if command -v stylua >/dev/null 2>&1; then
+	stylua --check host.luau window.luau lib/*.luau 2>&1
+else
+	echo "skipped: stylua not installed"
+fi
 
 echo "=== Running OpenSpec validate ==="
 openspec validate --all --strict 2>&1 | tail -1
