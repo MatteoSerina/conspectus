@@ -200,14 +200,14 @@ end
 local LOGO = { "ink", "ink", "acc", "ink", "gap", "gap", "ink", "ink", "ink" }
 
 local function brand(ui: UI): any
-	local cells: { any } = {}
-	for _, kind in LOGO do
-		table.insert(cells, ui.el("div", { class = "cs-logo-cell cs-logo-" .. kind }))
-	end
-	return ui.el("div", { class = "cs-brand" }, {
-		ui.el("div", { class = "cs-logo", title = "Conspectus" }, cells),
-		ui.el("span", { class = "cs-brand-name", text = "Conspectus" }),
-	})
+    local cells: { any } = {}
+    for _, kind in LOGO do
+        table.insert(cells, ui.el("div", { class = "cs-logo-cell cs-logo-" .. kind }))
+    end
+    return ui.el("div", { class = "cs-brand" }, {
+        ui.el("div", { class = "cs-logo", title = "Conspectus" }, cells),
+        ui.el("span", { class = "cs-brand-name", text = "Conspectus" }),
+    })
 end
 
 local function rail(state: State, ui: UI): any

@@ -4,7 +4,7 @@ Read this file before you change anything in this repository.
 
 ## What this repository is
 
-Conspectus is a plugin for the Tern terminal, written in Luau. It shows the OpenSpec changes and specs of the current project in a native Tern pane. Work is planned with OpenSpec: every change lives in `openspec/changes/<name>/` with `proposal.md`, `design.md`, `tasks.md` and `specs/`.
+Conspectus is a plugin for the Tern terminal, written in Luau. It shows the OpenSpec changes and specs of the current project in a native Tern pane. Work is planned with OpenSpec: every change lives in `openspec/changes/<name>/` with `proposal.md`, `design.md` and `tasks.md` and `specs/`.
 
 ## How to work
 
