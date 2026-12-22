@@ -4,7 +4,7 @@ Read this file before you change anything in this repository.
 
 ## What this repository is
 
-Conspectus is a plugin for the Tern terminal, written in Luau. It shows the OpenSpec changes and specs of the current project in a native Tern pane. Work is planned with OpenSpec: every change lives in `openspec/changes/<name>/` with `proposal.md`, `design.md`, `tasks.md` and `specs/`.
+Conspectus is a plugin for the Tern terminal, written in Luau. It shows the OpenSpec changes and specs of the current project in a native Tern pane. Work is planned with OpenSpec: every change lives in `openspec/changes/<name>/` with `proposal.md`, `design.md` and `tasks.md` and `specs/`.
 
 ## How to work
 
@@ -23,6 +23,17 @@ Stop and ask the human instead of guessing when:
 - a task's "Done when" check still fails after three honest attempts;
 - the design and a spec disagree;
 - you want to add a file, a dependency or a feature that no task asks for.
+
+## Before declaring completion
+
+Before marking a change as complete, you **must** run the local CI checks that the CI system will perform, to avoid uploading code that fails these checks. The relevant checks are:
+
+- **Run all unit tests**: `scripts/test.sh` — ensure all tests pass
+- **Run one test file**: `luau tests/<name>_test.luau` (from the repository root) — verify the specific test file
+- **Type-check**: `luau-lsp analyze --definitions=@tern=types/tern.d.luau host.luau window.luau lib/*.luau` — confirm no type errors
+- **Validate OpenSpec changes**: `openspec validate --all --strict` — ensure OpenSpec proposals are valid
+
+It is even better to consider the aspects checked by these controls during development, so that the code produced follows the guidelines analyzed by the CI checks from the start.
 
 ## Commands
 
