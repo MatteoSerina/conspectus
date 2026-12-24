@@ -538,7 +538,9 @@ local function today(state: State, ui: UI, m: Model, cols: number): { any }
         local cards_cls = "cs-cards-1"
         local card_children: { any } = {}
         for j, card in cards do
-            table.insert(card_children, card_node(ui, card, j, true, {}))
+            -- j è l'indice locale tra le card; m.items mette prima le tile poi le card,
+            -- quindi l'indice globale in m.items è #m.tiles + j.
+            table.insert(card_children, card_node(ui, card, #m.tiles + j, true, {}))
         end
         table.insert(detail_content, ui.el("div", { class = cards_cls }, card_children))
     else
