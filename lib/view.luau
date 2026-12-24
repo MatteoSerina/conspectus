@@ -224,6 +224,14 @@ local function rail(state: State, ui: UI): any
     for _, s in state.specs do
         total_reqs += s.requirements
     end
+    local spec_caption: string
+    if #state.specs > 0 then
+        spec_caption = plural(#state.specs, "capability", "capabilities")
+            .. " · "
+            .. plural(total_reqs, "requirement", "requirements")
+    else
+        spec_caption = "No capabilities loaded"
+    end
     table.insert(
         children,
         ui.el("div", {
@@ -236,9 +244,7 @@ local function rail(state: State, ui: UI): any
             ui.el("span", { class = "cs-ri-title", text = "Product today" }),
             ui.el("span", {
                 class = "cs-muted",
-                text = plural(#state.specs, "capability", "capabilities")
-                    .. " · "
-                    .. plural(total_reqs, "requirement", "requirements"),
+                text = spec_caption,
             }),
         })
     )
@@ -457,20 +463,15 @@ local function today(state: State, ui: UI, m: Model, cols: number): { any }
     local children: { any } = {}
 
     -- Index header
-    table.insert(
-        children,
-        ui.el("div", { class = "cs-row" }, {
-            ui.el("span", { class = "cs-strong", text = "Capabilities" }),
-            ui.el(
-                "span",
-                { class = "cs-muted", text = #m.tiles .. " · A to Z · marks show what open changes touch" }
-            ),
-        })
-    )
+    local index_header = ui.el("div", { class = "cs-row" }, {
+        ui.el("span", { class = "cs-strong", text = "Capabilities" }),
+        ui.el("span", { class = "cs-muted", text = #m.tiles .. " · A to Z · marks show what open changes touch" }),
+    })
 
+    local index_content: { any } = {}
     if #state.specs == 0 then
         table.insert(
-            children,
+            index_content,
             ui.el(
                 "span",
                 { class = "cs-muted", text = "No specs yet. Specs appear here after the first change is archived." }
@@ -478,12 +479,11 @@ local function today(state: State, ui: UI, m: Model, cols: number): { any }
         )
     elseif #m.tiles == 0 then
         table.insert(
-            children,
+            index_content,
             ui.el("span", { class = "cs-muted", text = 'No capability matches "' .. state.nav.filter .. '".' })
         )
     else
-        -- Tiles grid
-        local tile_cls = "cs-tiles-" .. layout.tile_columns(cols)
+        -- Tiles grid (flex-wrap, content-sized)
         local tile_children: { any } = {}
         for i, id in m.tiles do
             local marks = mapmodel.marks({})
@@ -521,14 +521,40 @@ local function today(state: State, ui: UI, m: Model, cols: number): { any }
                 }, tile)
             )
         end
-        table.insert(children, ui.el("div", { class = tile_cls }, tile_children))
+        table.insert(index_content, ui.el("div", { class = "cs-tiles" }, tile_children))
     end
 
-    -- Detail
+    -- Index panel (left side)
+    local index_panel = ui.el("div", { class = "cs-index" }, {
+        index_header,
+        ui.el("div", { class = "cs-scroll" }, index_content),
+    })
+
+    -- Detail panel (right side)
+    local detail_content: { any } = {}
+    if state.capability and state.spec_cache[state.capability] then
+        -- Show requirement cards for selected capability (single column list)
+        local cards = mapmodel.today_cards(state.spec_cache[state.capability], state.spec_text_cache[state.capability])
+        local cards_cls = "cs-cards-1"
+        local card_children: { any } = {}
+        for j, card in cards do
+            table.insert(card_children, card_node(ui, card, j, true, {}))
+        end
+        table.insert(detail_content, ui.el("div", { class = cards_cls }, card_children))
+    else
+        table.insert(
+            detail_content,
+            ui.el("span", { class = "cs-muted", text = "Pick a capability to see its requirements." })
+        )
+    end
+    local detail_panel = ui.el("div", { class = "cs-detail" }, detail_content)
+
+    -- Today view: two-column layout (index + detail)
     table.insert(
         children,
-        ui.el("div", { class = "cs-detail" }, {
-            ui.el("span", { class = "cs-muted", text = "Pick a capability to see its requirements." }),
+        ui.el("div", { class = "cs-today" }, {
+            index_panel,
+            detail_panel,
         })
     )
 
@@ -887,14 +913,20 @@ function view.build(state: State, ui: UI, now: number, cols: number): { main: an
     -- Header
     table.insert(body_children, header(state, ui, m, cols))
 
-    -- Change view top part
-    local top_part, scroll_children = change_view(state, ui, m, cols)
-    for _, node in top_part do
-        table.insert(body_children, node)
-    end
+    if m.mode == "today" then
+        -- Today view: wrap in cs-scroll for proper flex layout (keys at bottom)
+        local today_children = today(state, ui, m, cols)
+        table.insert(body_children, ui.el("div", { class = "cs-scroll" }, today_children))
+    else
+        -- Change view top part
+        local top_part, scroll_children = change_view(state, ui, m, cols)
+        for _, node in top_part do
+            table.insert(body_children, node)
+        end
 
-    -- Scroll body
-    table.insert(body_children, ui.el("div", { class = "cs-scroll" }, scroll_children))
+        -- Scroll body
+        table.insert(body_children, ui.el("div", { class = "cs-scroll" }, scroll_children))
+    end
 
     -- Key footer
     table.insert(body_children, keys(ui))

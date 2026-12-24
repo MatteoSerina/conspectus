@@ -371,10 +371,25 @@ local function schedule(state: State, cx: BlockCx)
             return
         end
         local fp = watch.fingerprint(state.root :: string, fs)
-        if fp ~= state.fingerprint then
-            state.fingerprint = fp
+        -- After specs are loaded (asynchronously, e.g. from CLI), trigger a reload
+        -- to update the UI. We detect this by tracking the schedule tick count:
+        -- on the first tick after init, if specs are loaded, trigger reload.
+        -- Subsequent ticks use fingerprint check.
+        local needs_reload = fp ~= state.fingerprint
+        if not needs_reload then
+            if state._schedule_tick == nil then
+                -- First tick after panel init: trigger reload if specs are loaded
+                needs_reload = #state.specs > 0
+            end
+        end
+        if needs_reload then
             reload(state, cx)
         end
+        -- Track the schedule tick index
+        if state._schedule_tick == nil then
+            state._schedule_tick = 0
+        end
+        state._schedule_tick = state._schedule_tick + 1
         schedule(state, cx)
     end)
 end
@@ -781,6 +796,7 @@ tern.block.define("dashboard", {
             folded = {},
             busy = false,
             generation = 0,
+            _schedule_tick = nil,
             restore = saved_change,
         }
         if state.root ~= nil then

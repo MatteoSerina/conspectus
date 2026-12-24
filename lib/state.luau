@@ -44,6 +44,7 @@ export type State = {
     folded: { [string]: { [string]: boolean } },
     busy: boolean,
     generation: number,
+    _schedule_tick: number?,
     restore: string?,
     cursor: number?,
 }
