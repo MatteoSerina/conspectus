@@ -499,6 +499,7 @@ local function today(state: State, ui: UI, m: Model, cols: number): { any }
             end
             local counts = marks[id] or { added = 0, modified = 0, removed = 0, renamed = 0 }
             local is_selected = state.capability == id
+            local is_cur = state.nav.area == "map" and state.nav.item == i
             local tile: { any } = {
                 ui.el("span", { class = "cs-tile-name", text = id, title = id }),
                 ui.el("span", {
@@ -515,7 +516,7 @@ local function today(state: State, ui: UI, m: Model, cols: number): { any }
             table.insert(
                 tile_children,
                 ui.el("div", {
-                    class = "cs-tile" .. (if is_selected then " cs-sel" else ""),
+                    class = "cs-tile" .. (if is_selected then " cs-sel" else "") .. (if is_cur then " cs-cur" else ""),
                     key = "i" .. i,
                     actions = { click = "item=" .. i },
                 }, tile)
