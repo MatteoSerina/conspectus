@@ -371,10 +371,22 @@ local function schedule(state: State, cx: BlockCx)
             return
         end
         local fp = watch.fingerprint(state.root :: string, fs)
-        if fp ~= state.fingerprint then
-            state.fingerprint = fp
+        -- After specs are loaded (asynchronously, e.g. from CLI), trigger a reload
+        -- to update the UI. We detect this by tracking the schedule tick count:
+        -- on the first tick after init, if specs are loaded, trigger reload.
+        -- Subsequent ticks use fingerprint check.
+        local needs_reload = fp ~= state.fingerprint
+        if not needs_reload then
+            if state._schedule_tick == nil then
+                -- First tick after panel init: trigger reload if specs are loaded
+                needs_reload = #state.specs > 0
+            end
+        end
+        if needs_reload then
             reload(state, cx)
         end
+        -- Track the schedule tick index
+        state._schedule_tick = (state._schedule_tick or 0) + 1
         schedule(state, cx)
     end)
 end
@@ -644,6 +656,9 @@ local function activate(state: State, cx: BlockCx)
         local folded = state.folded[m.change :: string]
         folded[item.id] = not folded[item.id]
     elseif item.path then
+        if m.mode == "today" then
+            state.rail_collapsed = true
+        end
         open_at(state, cx, item.path, item.line)
     end
 end
@@ -719,11 +734,16 @@ local function on_event(state: State, ev: any, cx: BlockCx)
     if ev.act == "retry" then
         retry(state, cx)
     elseif ev.act == "rail" then
+        if tonumber(value) == 1 then
+            state.rail_collapsed = false
+        end
         state.nav.rail = tonumber(value) or 1
         state.nav.item = 1
         state.nav.area = "rail"
         state.nav = nav.clamp(state.nav, counts(state, cx))
         run_effect(state, cx, "rail")
+    elseif ev.act == "rail_toggle" then
+        state.rail_collapsed = not state.rail_collapsed
     elseif ev.act == "item" then
         state.nav.area = "map"
         state.nav.item = tonumber(value) or 1
@@ -749,6 +769,7 @@ tern.block.define("dashboard", {
         local saved_root: string? = nil
         local saved_capability: string? = nil
         local saved_change: string? = nil
+        local saved_rail_collapsed: boolean = false
         if type(saved) == "table" then
             if type(saved.root) == "string" and saved.root ~= "" then
                 saved_root = saved.root
@@ -758,6 +779,9 @@ tern.block.define("dashboard", {
             end
             if type(saved.change) == "string" then
                 saved_change = saved.change
+            end
+            if type(saved.rail_collapsed) == "boolean" then
+                saved_rail_collapsed = saved.rail_collapsed
             end
         end
 
@@ -775,12 +799,14 @@ tern.block.define("dashboard", {
             nav = nav.new(),
             fingerprint = "",
             capability = saved_capability,
+            rail_collapsed = saved_rail_collapsed,
             spec_cache = {},
             spec_text_cache = {},
             analysis = {},
             folded = {},
             busy = false,
             generation = 0,
+            _schedule_tick = nil,
             restore = saved_change,
         }
         if state.root ~= nil then
@@ -798,7 +824,12 @@ tern.block.define("dashboard", {
     end,
     save = function(state: State)
         local row = state.rows[state.nav.rail - 1]
-        return { root = state.root, change = if row then row.change.name else nil, capability = state.capability }
+        return {
+            root = state.root,
+            change = if row then row.change.name else nil,
+            capability = state.capability,
+            rail_collapsed = state.rail_collapsed,
+        }
     end,
     title = function(_state: State): string
         return "Conspectus"
@@ -810,3 +841,5 @@ tern.block.define("dashboard", {
     key = on_key,
     unmount = unmount,
 })
+
+return { activate = activate }
