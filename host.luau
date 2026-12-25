@@ -386,10 +386,7 @@ local function schedule(state: State, cx: BlockCx)
             reload(state, cx)
         end
         -- Track the schedule tick index
-        if state._schedule_tick == nil then
-            state._schedule_tick = 0
-        end
-        state._schedule_tick = state._schedule_tick + 1
+        state._schedule_tick = (state._schedule_tick or 0) + 1
         schedule(state, cx)
     end)
 end
