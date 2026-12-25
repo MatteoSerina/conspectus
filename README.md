@@ -20,6 +20,30 @@ Conspectus is installed as a Tern plugin. See the [Tern plugin documentation](ht
 
 **Conspectus is an independent project, not affiliated with Fission AI (OpenSpec) or Stencil Labs (Tern).**
 
+## Upgrading
+
+Conspectus is installed as a Tern plugin. There is no plugin registry, so
+updates are pulled directly from this repository.
+
+**Update to the latest release**
+
+Run the install again with `--force` to pull the default branch:
+
+```
+tern plugin install github.com/matteoserina/conspectus --force
+```
+
+**Pin a specific version**
+
+Clone a release tag and install that folder:
+
+```
+git clone --branch v0.1.0 github.com/matteoserina/conspectus
+tern plugin install ./conspectus
+```
+
+See [CHANGELOG.md](CHANGELOG.md) for the list of changes in each release.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
