@@ -14,8 +14,9 @@ Read `AGENTS.md` first. Do the tasks in order. Each task names the only files yo
 - [x] 2.1 Bump `version` in `plugin.toml` following semantic versioning (MAJOR.MINOR.PATCH). Files: `plugin.toml`. Done when: the `version` field is updated following semver and `luau-lsp analyze` reports no errors.
 - [x] 2.2 Update `CHANGELOG.md` with the changes for the new version under `## [VERSION] - DATE`. Files: `CHANGELOG.md`. Done when: the changelog entry exists with a version and date.
 - [x] 2.3 Run all quality gates from `add-ci-quality-gates` to ensure a green CI before releasing. Files: `.github/workflows/ci.yml` (or relevant quality gate files). Done when: all quality gates pass.
-- [ ] 2.4 Create an annotated Git tag `v<VERSION>`. Files: Git. Done when: the tag exists with the format `vX.Y.Z`.
-- [ ] 2.5 Publish a GitHub Release with the tag, using the changelog notes as the release body. Files: GitHub. Done when: the release is published with the correct tag and body.
+- [x] 2.4 Create an annotated Git tag `v<VERSION>`. Files: Git. Done when: the tag exists with the format `vX.Y.Z`.
+- [x] 2.5 Publish a GitHub Release with the tag, using the changelog notes as the release body. Files: GitHub. Done when: the release is published with the correct tag and body.
+  - Tag `v0.1.0` pushed to origin; `.github/workflows/release.yml` triggers on `v*.*.*` and publishes the release from `CHANGELOG.md`.
 
 ## 3. Workflow Automation
 
