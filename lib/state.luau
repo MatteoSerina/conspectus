@@ -38,6 +38,7 @@ export type State = {
     nav: nav.Nav,
     fingerprint: string,
     capability: string?,
+    rail_collapsed: boolean, -- the rail shows only the Conspectus mark; default false
     spec_cache: { [string]: { mapcli.Requirement } },
     spec_text_cache: { [string]: string },
     analysis: { [string]: Analysis },

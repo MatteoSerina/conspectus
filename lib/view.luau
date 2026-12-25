@@ -199,12 +199,17 @@ end
 -- The Conspectus mark: the Tile C icon drawn as a 3 x 3 grid of cells, row by row, colored by the theme.
 local LOGO = { "ink", "ink", "acc", "ink", "gap", "gap", "ink", "ink", "ink" }
 
-local function brand(ui: UI): any
+local function brand(ui: UI, toggle: boolean?): any
     local cells: { any } = {}
     for _, kind in LOGO do
         table.insert(cells, ui.el("div", { class = "cs-logo-cell cs-logo-" .. kind }))
     end
-    return ui.el("div", { class = "cs-brand" }, {
+    local props: { [string]: any } = { class = "cs-brand" }
+    if toggle ~= false then
+        props.actions = { click = "rail_toggle" }
+        props.title = "Show/hide the sidebar"
+    end
+    return ui.el("div", props, {
         ui.el("div", { class = "cs-logo", title = "Conspectus" }, cells),
         ui.el("span", { class = "cs-brand-name", text = "Conspectus" }),
     })
@@ -214,10 +219,16 @@ local function rail(state: State, ui: UI): any
     local root = state.root or ""
     local nav = state.nav
     local area_active = nav.area == "rail"
+    local collapsed = state.rail_collapsed
     local children: { any } = {}
 
-    -- Brand mark at the top of the rail
+    -- Brand mark at the top of the rail: clicking it opens or closes the rail
     table.insert(children, brand(ui))
+
+    if collapsed then
+        -- The rail shows only the Conspectus mark; click it to reopen.
+        return ui.el("nav", { class = "cs-rail cs-collapsed" .. (if area_active then " cs-active" else "") }, children)
+    end
 
     -- Entry 1: "Product today"
     local total_reqs = 0
@@ -414,7 +425,7 @@ local function no_root(state: State, ui: UI): any
     local start = state.start or ""
     return ui.col({
         ui.el("div", { class = "cs-empty" }, {
-            brand(ui),
+            brand(ui, false),
             ui.el("span", { class = "cs-strong", text = "No openspec/ folder" }),
             ui.el("span", {
                 class = "cs-muted",
@@ -465,7 +476,7 @@ local function today(state: State, ui: UI, m: Model, cols: number): { any }
     -- Index header
     local index_header = ui.el("div", { class = "cs-row" }, {
         ui.el("span", { class = "cs-strong", text = "Capabilities" }),
-        ui.el("span", { class = "cs-muted", text = #m.tiles .. " · A to Z · marks show what open changes touch" }),
+        ui.el("span", { class = "cs-muted", text = #m.tiles .. " · A to Z" }),
     })
 
     local index_content: { any } = {}
