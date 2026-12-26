@@ -9,6 +9,7 @@ local signals = require("./signals")
 local textdiff = require("./textdiff")
 local items = require("./items")
 local layout = require("./layout")
+local cli = require("./cli")
 
 type State = state_types.State
 
@@ -470,6 +471,24 @@ local function error_box(state: State, ui: UI): any
     return ui.el("div", { class = "cs-error" }, children)
 end
 
+-- Warning banner shown when the installed OpenSpec is below the supported minimum.
+local function version_warning(state: State, ui: UI): any?
+    if not state.openspec_too_old then
+        return nil
+    end
+    local min = cli.min_open_spec()
+    local min_text = string.format("%d.%d.%d", min.major, min.minor, min.patch)
+    local raw = state.openspec_version_raw or "unknown"
+    local children: { any } = {
+        ui.el("span", { class = "cs-strong", text = "OpenSpec version is too old" }),
+        ui.el("span", {
+            class = "cs-muted",
+            text = "Installed: " .. raw .. " · minimum supported: " .. min_text .. ". Upgrade OpenSpec.",
+        }),
+    }
+    return ui.el("div", { class = "cs-error" }, children)
+end
+
 local function today(state: State, ui: UI, m: Model, cols: number): { any }
     local children: { any } = {}
 
@@ -922,6 +941,12 @@ function view.build(state: State, ui: UI, now: number, cols: number): { main: an
     -- Error box
     if state.error then
         table.insert(body_children, error_box(state, ui))
+    end
+
+    -- OpenSpec version warning
+    local warning = version_warning(state, ui)
+    if warning ~= nil then
+        table.insert(body_children, warning)
     end
 
     -- Header

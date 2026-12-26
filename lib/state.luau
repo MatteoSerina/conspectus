@@ -48,6 +48,11 @@ export type State = {
     _schedule_tick: number?,
     restore: string?,
     cursor: number?,
+    openspec_version: { [string]: number }?, -- parsed {major=, minor=, patch=} from `openspec --version`
+    openspec_version_raw: string?, -- raw `openspec --version` output
+    openspec_too_old: boolean, -- true when installed OpenSpec is below the supported minimum
+    tern_version: { [string]: number }?, -- parsed {major=, minor=, patch=} from Tern version detection
+    tern_version_raw: string?, -- raw Tern version output
 }
 
 return {}
