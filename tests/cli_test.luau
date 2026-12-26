@@ -71,4 +71,33 @@ check.test("sort_changes: newest first inside a group, then by name", function()
     check.eq({ sorted[1].name, sorted[2].name, sorted[3].name }, { "c", "a", "b" })
 end)
 
+check.test("version_parse: three components", function()
+    check.eq(cli.version_parse("openspec 2.4.1"), { major = 2, minor = 4, patch = 1 })
+    check.eq(cli.version_parse("2.4.1"), { major = 2, minor = 4, patch = 1 })
+end)
+
+check.test("version_parse: two components", function()
+    check.eq(cli.version_parse("tern 0.5"), { major = 0, minor = 5, patch = 0 })
+    check.eq(cli.version_parse("0.5"), { major = 0, minor = 5, patch = 0 })
+end)
+
+check.test("version_parse: no version returns nil", function()
+    check.eq(cli.version_parse("no version here"), nil)
+    check.eq(cli.version_parse(""), nil)
+end)
+
+check.test("version_lt: component-wise comparison", function()
+    check.eq(cli.version_lt({ major = 2, minor = 3, patch = 9 }, { major = 2, minor = 4, patch = 0 }), true)
+    check.eq(cli.version_lt({ major = 2, minor = 4, patch = 0 }, { major = 2, minor = 4, patch = 1 }), true)
+    check.eq(cli.version_lt({ major = 2, minor = 4, patch = 1 }, { major = 2, minor = 4, patch = 1 }), false)
+    check.eq(cli.version_lt({ major = 3, minor = 0, patch = 0 }, { major = 2, minor = 4, patch = 1 }), false)
+end)
+
+check.test("version_ge: at or above threshold", function()
+    check.eq(cli.version_ge({ major = 2, minor = 4, patch = 1 }, { major = 2, minor = 4, patch = 1 }), true)
+    check.eq(cli.version_ge({ major = 2, minor = 4, patch = 2 }, { major = 2, minor = 4, patch = 1 }), true)
+    check.eq(cli.version_ge({ major = 2, minor = 4, patch = 0 }, { major = 2, minor = 4, patch = 1 }), false)
+    check.eq(cli.version_ge({ major = 2, minor = 3, patch = 9 }, { major = 2, minor = 4, patch = 0 }), false)
+end)
+
 check.done("cli_test")

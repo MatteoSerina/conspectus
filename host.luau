@@ -830,12 +830,20 @@ tern.block.define("dashboard", {
             tern_version = nil,
             tern_version_raw = nil,
         }
-        -- Best-effort Tern version detection from the environment.
-        local tern_raw = tern.getenv("TERN_VERSION")
-        if tern_raw ~= nil then
-            local parsed = cli.version_parse(tern_raw)
-            state.tern_version = parsed
-            state.tern_version_raw = tern_raw
+        -- Best-effort Tern version detection: run `tern --version` asynchronously.
+        -- The callback updates state; the next render picks it up.
+        local ok = pcall(function()
+            tern.process.run({ "tern", "--version" }, function(result)
+                if result.status == 0 then
+                    state.tern_version_raw = result.stdout
+                    local parsed = cli.version_parse(result.stdout)
+                    state.tern_version = parsed
+                end
+            end)
+        end)
+        if not ok then
+            state.tern_version = nil
+            state.tern_version_raw = nil
         end
         if state.root ~= nil then
             state.fingerprint = watch.fingerprint(state.root, fs)

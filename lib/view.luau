@@ -486,7 +486,29 @@ local function version_warning(state: State, ui: UI): any?
             text = "Installed: " .. raw .. " · minimum supported: " .. min_text .. ". Upgrade OpenSpec.",
         }),
     }
-    return ui.el("div", { class = "cs-error" }, children)
+    return ui.el("div", { class = "cs-warn" }, children)
+end
+
+-- Warning banner shown when the installed Tern is below the supported minimum.
+local function tern_warning(state: State, ui: UI): any?
+    local parsed = state.tern_version
+    if parsed == nil then
+        return nil
+    end
+    local min = cli.min_tern()
+    if cli.version_ge(parsed, min) then
+        return nil
+    end
+    local min_text = string.format("%d.%d.%d", min.major, min.minor, min.patch)
+    local raw = state.tern_version_raw or "unknown"
+    local children: { any } = {
+        ui.el("span", { class = "cs-strong", text = "Tern version is too old" }),
+        ui.el("span", {
+            class = "cs-muted",
+            text = "Installed: " .. raw .. " · minimum supported: " .. min_text .. ". Upgrade Tern.",
+        }),
+    }
+    return ui.el("div", { class = "cs-warn" }, children)
 end
 
 local function today(state: State, ui: UI, m: Model, cols: number): { any }
@@ -947,6 +969,12 @@ function view.build(state: State, ui: UI, now: number, cols: number): { main: an
     local warning = version_warning(state, ui)
     if warning ~= nil then
         table.insert(body_children, warning)
+    end
+
+    -- Tern version warning
+    local twarning = tern_warning(state, ui)
+    if twarning ~= nil then
+        table.insert(body_children, twarning)
     end
 
     -- Header

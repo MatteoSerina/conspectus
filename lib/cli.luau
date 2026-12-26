@@ -98,12 +98,17 @@ end
 local MIN_OPEN_SPEC = { major = 2, minor = 4, patch = 1 }
 local MIN_TERN = { major = 0, minor = 5, patch = 0 }
 
--- Parses a semver-like version from text (e.g. "openspec 2.4.1" or "2.4.1").
--- Returns {major=, minor=, patch=} or nil when no version-like pattern is found.
+-- Parses a semver-like version from text (e.g. "openspec 2.4.1" or "2.4").
+-- Accepts two or three numeric components. Returns {major=, minor=, patch=}
+-- or nil when no version-like pattern is found.
 function cli.version_parse(text: string): { [string]: number }?
     local major, minor, patch = string.match(text, "(%d+)%.(%d+)%.(%d+)")
     if major == nil then
-        return nil
+        major, minor = string.match(text, "(%d+)%.(%d+)")
+        if major == nil then
+            return nil
+        end
+        patch = 0
     end
     return { major = tonumber(major), minor = tonumber(minor), patch = tonumber(patch) }
 end
