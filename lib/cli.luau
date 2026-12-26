@@ -94,4 +94,60 @@ function cli.sort_changes(changes: { Change }): { Change }
     return sorted
 end
 
+-- Minimum supported versions. Conspectus is tested against these combinations.
+local MIN_OPEN_SPEC = { major = 2, minor = 4, patch = 1 }
+local MIN_TERN = { major = 0, minor = 5, patch = 0 }
+
+-- Parses a semver-like version from text (e.g. "openspec 2.4.1" or "2.4").
+-- Accepts two or three numeric components. Returns {major=, minor=, patch=}
+-- or nil when no version-like pattern is found.
+function cli.version_parse(text: string): { [string]: number }?
+    local major, minor, patch = string.match(text, "(%d+)%.(%d+)%.(%d+)")
+    if major == nil then
+        major, minor = string.match(text, "(%d+)%.(%d+)")
+        if major == nil then
+            return nil
+        end
+        patch = 0
+    end
+    return { major = tonumber(major), minor = tonumber(minor), patch = tonumber(patch) }
+end
+
+-- Returns true when `a` is strictly less than `b` (component-wise comparison).
+function cli.version_lt(a: { [string]: number }, b: { [string]: number }): boolean
+    if a.major ~= b.major then
+        return a.major < b.major
+    end
+    if a.minor ~= b.minor then
+        return a.minor < b.minor
+    end
+    return a.patch < b.patch
+end
+
+-- Returns true when `a` is at or above `b` (component-wise comparison).
+function cli.version_ge(a: { [string]: number }, b: { [string]: number }): boolean
+    return not cli.version_lt(a, b)
+end
+
+-- The warning threshold: one minor version below the minimum supported version.
+-- Below this, the panel shows a warning.
+local function minor_below(v: { [string]: number }): { [string]: number }
+    return { major = v.major, minor = v.minor - 1, patch = 0 }
+end
+
+-- Minimum OpenSpec version that Conspectus supports.
+function cli.min_open_spec(): { [string]: number }
+    return MIN_OPEN_SPEC
+end
+
+-- OpenSpec versions at or above this are safe; below this triggers a panel warning.
+function cli.open_spec_warning_threshold(): { [string]: number }
+    return minor_below(MIN_OPEN_SPEC)
+end
+
+-- Minimum Tern version that Conspectus supports.
+function cli.min_tern(): { [string]: number }
+    return MIN_TERN
+end
+
 return cli

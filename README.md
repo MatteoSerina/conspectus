@@ -44,6 +44,16 @@ tern plugin install ./conspectus
 
 See [CHANGELOG.md](CHANGELOG.md) for the list of changes in each release.
 
+## Compatibility
+
+Conspectus is tested against the following Tern and OpenSpec version combinations:
+
+| Tern | OpenSpec | Status |
+|------|----------|--------|
+| 0.5.0+ | 2.4.1+ | Supported |
+
+Older OpenSpec versions may work but are not guaranteed: the panel shows a warning when the installed OpenSpec is below the minimum supported version.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.

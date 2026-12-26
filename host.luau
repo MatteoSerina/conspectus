@@ -40,6 +40,19 @@ local function find_bin(state: State, _cx: BlockCx, done: () -> ())
         done()
     end
 
+    -- Captures the OpenSpec version from `--version` stdout and compares it
+    -- against the supported minimum. Stores the result in state for the panel.
+    local function record_version(stdout: string)
+        state.openspec_version_raw = stdout
+        local parsed = cli.version_parse(stdout)
+        state.openspec_version = parsed
+        if parsed ~= nil then
+            state.openspec_too_old = not cli.version_ge(parsed, cli.open_spec_warning_threshold())
+        else
+            state.openspec_too_old = false
+        end
+    end
+
     local function attempt_config()
         if tern.fs.exists("conspectus.json") then
             local data = tern.json.decode(tern.fs.read("conspectus.json"))
@@ -55,6 +68,7 @@ local function find_bin(state: State, _cx: BlockCx, done: () -> ())
                         if result.status == 0 then
                             state.bin = path
                             state.error = nil
+                            record_version(result.stdout)
                             done()
                         else
                             finish()
@@ -92,6 +106,7 @@ local function find_bin(state: State, _cx: BlockCx, done: () -> ())
                             if version_result.status == 0 then
                                 state.bin = path
                                 state.error = nil
+                                record_version(version_result.stdout)
                                 done()
                             else
                                 attempt_config()
@@ -125,6 +140,7 @@ local function find_bin(state: State, _cx: BlockCx, done: () -> ())
             if result.status == 0 then
                 state.bin = "openspec"
                 state.error = nil
+                record_version(result.stdout)
                 done()
             else
                 attempt_login_shell()
@@ -808,7 +824,27 @@ tern.block.define("dashboard", {
             generation = 0,
             _schedule_tick = nil,
             restore = saved_change,
+            openspec_version = nil,
+            openspec_version_raw = nil,
+            openspec_too_old = false,
+            tern_version = nil,
+            tern_version_raw = nil,
         }
+        -- Best-effort Tern version detection: run `tern --version` asynchronously.
+        -- The callback updates state; the next render picks it up.
+        local ok = pcall(function()
+            tern.process.run({ "tern", "--version" }, function(result)
+                if result.status == 0 then
+                    state.tern_version_raw = result.stdout
+                    local parsed = cli.version_parse(result.stdout)
+                    state.tern_version = parsed
+                end
+            end)
+        end)
+        if not ok then
+            state.tern_version = nil
+            state.tern_version_raw = nil
+        end
         if state.root ~= nil then
             state.fingerprint = watch.fingerprint(state.root, fs)
             schedule(state, cx)
