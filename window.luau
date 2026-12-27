@@ -67,14 +67,6 @@ end
 -- Ultimo pane file usato per aprire un documento, keyed per sessione.
 local doc_pane_by_session: { [number]: number? } = {}
 
-local function get_doc_pane(cx: SessionCapableCx): number?
-    local cur = current_session_id(cx)
-    if cur == nil then
-        return nil
-    end
-    return doc_pane_by_session[cur]
-end
-
 local function set_doc_pane(cx: SessionCapableCx, pane_id: number?)
     local cur = current_session_id(cx)
     if cur == nil then
@@ -116,35 +108,23 @@ tern.route.link(function(l, cx)
         return nil
     end
     local panes = cx_session(cxi):panes()
-    -- Riutilizza un file pane già aperto con lo stesso path (nessun filtro sessione:
-    -- il path identifica univocamente il documento nella finestra).
+    -- Cerca il file pane già aperto SOLO nella sessione corrente.
     for _, pane in ipairs(panes) do
-        if pane.kind == "file" and pane.path == path then
+        if pane.kind == "file" and pane.path == path and pane_in_current_session(cxi, pane.pane) then
             cxi.layout:focus(pane.pane)
             set_doc_pane(cxi, pane.pane)
             cxi.docs:open(path, { how = "replace", line = line })
             return { handled = true }
         end
     end
-    -- Focus the Conspectus block when it is open (nessun filtro sessione: basta che sia nella finestra).
+    -- Non trovato nella sessione corrente: focalizza Conspectus (se aperto qui) e apri beside.
     for _, pane in ipairs(panes) do
-        if pane.kind == "plugin" and pane.title == "Conspectus" then
+        if pane.kind == "plugin" and pane.title == "Conspectus" and pane_in_current_session(cxi, pane.pane) then
             cxi.layout:focus(pane.pane)
             break
         end
     end
-
-    local existing_id = get_doc_pane(cxi)
-    local existing = existing_id and cx_session(cxi):pane(existing_id)
-    local source = cx_session(cxi):pane(l.pane)
-    local same_tab = source == nil or (existing ~= nil and existing.tab == source.tab)
-    if existing ~= nil and existing.kind == "file" and same_tab then
-        cxi.layout:focus(existing.pane)
-        set_doc_pane(cxi, existing.pane)
-        cxi.docs:open(path, { how = "replace", line = line })
-    else
-        set_doc_pane(cxi, nil)
-        cxi.docs:open(path, { how = "beside", line = line })
-    end
+    set_doc_pane(cxi, nil)
+    cxi.docs:open(path, { how = "beside", line = line })
     return { handled = true }
 end)
