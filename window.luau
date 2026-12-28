@@ -108,7 +108,7 @@ tern.route.link(function(l, cx)
         return nil
     end
     local panes = cx_session(cxi):panes()
-    -- Cerca il file pane già aperto SOLO nella sessione corrente.
+    -- 1. Cerca il file pane già aperto con lo stesso path nella sessione corrente.
     for _, pane in ipairs(panes) do
         if pane.kind == "file" and pane.path == path and pane_in_current_session(cxi, pane.pane) then
             cxi.layout:focus(pane.pane)
@@ -117,7 +117,22 @@ tern.route.link(function(l, cx)
             return { handled = true }
         end
     end
-    -- Non trovato nella sessione corrente: focalizza Conspectus (se aperto qui) e apri beside.
+    -- 2. Path diverso: se c'è già un file pane aperto nella sessione corrente,
+    --    sostituiscilo (replace) invece di aprirne uno nuovo (beside).
+    local any_file_pane: any? = nil
+    for _, pane in ipairs(panes) do
+        if pane.kind == "file" and pane_in_current_session(cxi, pane.pane) then
+            any_file_pane = pane
+            break
+        end
+    end
+    if any_file_pane then
+        cxi.layout:focus(any_file_pane.pane)
+        set_doc_pane(cxi, any_file_pane.pane)
+        cxi.docs:open(path, { how = "replace", line = line })
+        return { handled = true }
+    end
+    -- 3. Nessun file pane aperto: focalizza Conspectus (se presente) e apri beside.
     for _, pane in ipairs(panes) do
         if pane.kind == "plugin" and pane.title == "Conspectus" and pane_in_current_session(cxi, pane.pane) then
             cxi.layout:focus(pane.pane)
