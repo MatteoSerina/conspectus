@@ -8,8 +8,8 @@ Run the tasks in order. Tick a task only when its "Done when" check passes. Task
 
 **Done when:** `tern.process.run` is the only way an external program is started in those three files, every call passes a `{ string }` argument list (never a shell string built from project data), and `table.concat(argv, " ")` appears only in display/error text.
 
-- [ ] Step 1: grep `host.luau`, `lib/bin.luau`, `lib/cli.luau` for `tern.process.run`, `io.popen`, `os.execute` and any string built from project data passed to a shell.
-- [ ] Step 2: confirm each `tern.process.run` call receives an argument list, e.g. `bin.login_shell_argv(shell)` → `{ executable, "-lc", "command -v openspec" }`, `cli.list_argv(bin)` → `{ bin, "list", "--json" }`.
+- [x] Step 1: grep `host.luau`, `lib/bin.luau`, `lib/cli.luau` for `tern.process.run`, `io.popen`, `os.execute` and any string built from project data passed to a shell.
+- [x] Step 2: confirm each `tern.process.run` call receives an argument list, e.g. `bin.login_shell_argv(shell)` → `{ executable, "-lc", "command -v openspec" }`, `cli.list_argv(bin)` → `{ bin, "list", "--json" }`.
 
 ## Task 2: README – exact install command near the top
 
@@ -17,7 +17,7 @@ Run the tasks in order. Tick a task only when its "Done when" check passes. Task
 
 **Done when:** `README.md` shows the exact install command `tern plugin install github.com/MatteoSerina/conspectus` near the top, right after the title/intro line.
 
-- [ ] Step 1: confirm the install command is present and uses owner `MatteoSerina`; add it near the top if missing.
+- [x] Step 1: confirm the install command is present and uses owner `MatteoSerina`; add it near the top if missing.
 
 ## Task 3: README – requirements section
 
@@ -25,7 +25,7 @@ Run the tasks in order. Tick a task only when its "Done when" check passes. Task
 
 **Done when:** `README.md` has a requirements section naming Tern `0.5.0+`, the `openspec` CLI `2.4.1+`, and where the plugin looks for it (PATH, then `$SHELL -lc 'command -v openspec'` once, then `conspectus.json`).
 
-- [ ] Step 1: write the requirements section in `README.md`.
+- [x] Step 1: write the requirements section in `README.md`.
 
 ## Task 4: README – "What Conspectus runs, reads and writes" section
 
@@ -37,7 +37,7 @@ Run the tasks in order. Tick a task only when its "Done when" check passes. Task
 - files written: none;
 - network: no server contacted, no telemetry.
 
-- [ ] Step 1: write the section in `README.md`, using the wording above verbatim.
+- [x] Step 1: write the section in `README.md`, using the wording above verbatim.
 
 ## Task 5: README – "The name" section
 
@@ -45,7 +45,7 @@ Run the tasks in order. Tick a task only when its "Done when" check passes. Task
 
 **Done when:** `README.md` has a section "The name" with the text of decision D12 from change `add-openspec-dashboard`, verbatim ("Conspectus (/kənˈspɛktəs/, ...").
 
-- [ ] Step 1: copy the D12 text from `openspec/changes/archive/2026-12-19-add-openspec-dashboard/design.md` into the "The name" section of `README.md`.
+- [x] Step 1: copy the D12 text from `openspec/changes/archive/2026-12-19-add-openspec-dashboard/design.md` into the "The name" section of `README.md`.
 
 ## Task 6: README – panel GIF or short video near the top
 
@@ -53,8 +53,8 @@ Run the tasks in order. Tick a task only when its "Done when" check passes. Task
 
 **Done when:** `README.md` embeds a panel GIF or short video near the top, and the asset file exists in `docs/`.
 
-- [ ] Step 1: place the panel GIF/video asset in `docs/` and reference it from `README.md` near the top.
-- [ ] Step 2: [HUMAN] record or provide the panel GIF/video if none exists yet.
+- [x] Step 1: place the panel GIF/video asset in `docs/` and reference it from `README.md` near the top.
+- [x] Step 2: [HUMAN] record or provide the panel GIF/video if none exists yet. Asset provided: `docs/conspectus-panel.mp4`.
 
 ## Task 7: [HUMAN] Repository settings
 
