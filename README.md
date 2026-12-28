@@ -4,6 +4,14 @@
 
 Conspectus is a plugin for the [Tern](https://tern.io) terminal that shows your [OpenSpec](https://openspec.dev) changes and specs in a native Tern panel.
 
+![Conspectus panel](docs/conspectus-panel.mp4)
+
+Install:
+
+```
+tern plugin install github.com/MatteoSerina/conspectus
+```
+
 ## Features
 
 - **OpenSpec Dashboard**: View all open changes, their progress, and artifacts
@@ -15,6 +23,28 @@ Conspectus is a plugin for the [Tern](https://tern.io) terminal that shows your 
 ## Installation
 
 Conspectus is installed as a Tern plugin. See the [Tern plugin documentation](https://tern.io/docs/plugins) for installation instructions.
+
+## Requirements
+
+- Tern `0.5.0+`
+- The `openspec` CLI `2.4.1+`
+
+The plugin looks for the `openspec` executable in this order:
+
+1. `PATH` — runs `openspec --version` directly.
+2. Your login shell — runs `$SHELL -lc 'command -v openspec'` once to find it.
+3. `conspectus.json` — the optional `openspec_bin` field in `conspectus.json` in the plugin folder.
+
+## What Conspectus runs, reads and writes
+
+- programs: `openspec` with fixed arguments, and `$SHELL -lc 'command -v openspec'` once, to find it;
+- files read: the content of `openspec/` and the optional `conspectus.json`;
+- files written: none;
+- network: no server contacted, no telemetry.
+
+## The name
+
+**Conspectus** (/kənˈspɛktəs/, "kon-SPEK-tus") is a Latin word that English has used since the 19th century. It means a general view, or a summary of a subject. It comes from the Latin verb *conspicere*, "to observe", made of *con-* and *specere*, "to look". The word *specification* shares that root: it comes from *species*, which also derives from *specere*. Conspectus gives you an overview of the specs and changes of an OpenSpec project, right inside Tern.
 
 ## Independence Notice
 
