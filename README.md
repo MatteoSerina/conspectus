@@ -4,7 +4,7 @@
 
 Conspectus is a plugin for the [Tern](https://tern.io) terminal that shows your [OpenSpec](https://openspec.dev) changes and specs in a native Tern panel.
 
-![Conspectus panel](docs/conspectus-panel.mp4)
+![Conspectus panel](docs/conspectus-panel.gif)
 
 Install:
 
